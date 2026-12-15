@@ -216,6 +216,41 @@ export async function setCommunityModerator(formData: FormData) {
   redirect(back.path);
 }
 
+export async function saveCommunityGuidelines(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_community_guidelines", {
+    community: back.id,
+    body: String(formData.get("guidelines") ?? ""),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function requestToJoin(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_to_join", { community: back.id });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function acceptCommunityRequest(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const person = String(formData.get("personId") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(person)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("accept_community_request", { community: back.id, person });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
 async function communityBack(formData: FormData) {
   const id = String(formData.get("communityId") ?? "");
   const slug = String(formData.get("slug") ?? "");

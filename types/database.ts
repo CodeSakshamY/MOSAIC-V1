@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"communities": {
                   Row: {
-                    "avatar_url": string | null,"category": Database["public"]['Enums']["community_category"],"created_at": string,"created_by": string,"description": string,"id": string,"is_demo": boolean,"membership": string,"name": string,"removed_at": string | null,"slug": string,"tags": string[],"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
+                    "avatar_url": string | null,"category": Database["public"]['Enums']["community_category"],"created_at": string,"created_by": string,"description": string,"id": string,"is_demo": boolean,"guidelines": string | null,"membership": string,"name": string,"removed_at": string | null,"slug": string,"tags": string[],"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"category": Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by": string,"description": string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name": string,"removed_at"?: string | null,"slug": string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "avatar_url"?: string | null,"category": Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by": string,"description": string,"id"?: string,"is_demo"?: boolean,"guidelines"?: string | null,"membership"?: string,"name": string,"removed_at"?: string | null,"slug": string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "avatar_url"?: string | null,"category"?: Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name"?: string,"removed_at"?: string | null,"slug"?: string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "avatar_url"?: string | null,"category"?: Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"is_demo"?: boolean,"guidelines"?: string | null,"membership"?: string,"name"?: string,"removed_at"?: string | null,"slug"?: string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {
@@ -955,6 +955,18 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"community_requests": {
+                  Row: {
+                    "community_id": string,"created_at": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"created_at"?: string,"profile_id": string
+                  }
+                  Update: {
+                    "community_id"?: string,"created_at"?: string,"profile_id"?: string
+                  }
+                  Relationships: []
                 },"community_resources": {
                   Row: {
                     "community_id": string,"created_at": string,"created_by": string,"id": string,"title": string,"url": string
@@ -1359,6 +1371,15 @@ isOneToOne: false
                            },
 "save_locale":
 { Args: { "choice": string }; Returns: undefined
+                           },
+"save_community_guidelines":
+{ Args: { "community": string; "body": string }; Returns: undefined
+                           },
+"request_to_join":
+{ Args: { "community": string }; Returns: undefined
+                           },
+"accept_community_request":
+{ Args: { "community": string; "person": string }; Returns: undefined
                            },
 "add_community_post":
 { Args: { "community": string; "kind": string; "title": string; "body": string }; Returns: undefined

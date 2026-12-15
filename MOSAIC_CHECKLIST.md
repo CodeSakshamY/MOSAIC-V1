@@ -203,7 +203,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Categories and tags
 - [x] Community feed, discussions, questions, projects, events
 - [x] Pinned posts, resources, member directory, moderators
-- [ ] Membership requests and community guidelines
+- [x] Membership requests and community guidelines
 - [ ] Announcements, polls and resource sharing
 - [ ] Community discovery
 - [ ] Follow or join communities

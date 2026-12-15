@@ -4,7 +4,7 @@ import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsF
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
-import { addCommunityPost, addCommunityResource, commentOnCommunity, linkCommunityEvent, linkCommunityProject, pinCommunityPost, saveCommunityMembership, setCommunityModerator } from "@/lib/communities/actions";
+import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, linkCommunityEvent, linkCommunityProject, pinCommunityPost, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator } from "@/lib/communities/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -26,7 +26,7 @@ export default async function CommunityPage({
   const supabase = await createClient();
   const { data } = await supabase
     .from("communities")
-    .select("id, name, description, category, created_by, avatar_url, membership, tags")
+    .select("id, name, description, category, created_by, avatar_url, membership, tags, guidelines")
     .eq("slug", slug)
     .is("removed_at", null)
     .maybeSingle();
@@ -74,11 +74,24 @@ export default async function CommunityPage({
     ? await supabase.from("profile_directory").select("id, username, display_name").in("id", memberIds)
     : { data: [] };
   const memberNames = new Map((memberPeople ?? []).map((person) => [person.id, person.display_name || person.username || "A builder"]));
+  const { data: requests } = owner
+    ? await supabase.from("community_requests").select("profile_id").eq("community_id", data.id)
+    : { data: [] };
+  const requestIds = (requests ?? []).map((row) => row.profile_id);
+  const { data: requestPeople } = requestIds.length
+    ? await supabase.from("profile_directory").select("id, display_name, username").in("id", requestIds)
+    : { data: [] };
 
   return (
     <SectionPage editorial title={data.name} lede={communityCategoryLabel(data.category)}>
       {feedError ? <p className="form-error">The post was not published.</p> : null}
       <p>{data.description}</p>
+      {data.guidelines ? (
+        <section aria-labelledby="community-guidelines-heading">
+          <h2 id="community-guidelines-heading">Guidelines</h2>
+          <p>{data.guidelines}</p>
+        </section>
+      ) : null}
       <p>{data.membership === "restricted" ? "Joining needs approval." : data.membership === "private" ? "Private" : "Public"}</p>
       {data.tags.length > 0 ? (
         <ul className="skill-row" role="list">
@@ -89,6 +102,42 @@ export default async function CommunityPage({
       ) : null}
       {data.avatar_url ? <img src={data.avatar_url} alt="" className="record-photo" /> : null}
       {membership?.role === "owner" ? <p>You are the owner.</p> : null}
+      {membership?.role === "member" || membership?.role === "moderator" ? <p>You are a member.</p> : null}
+      {member && !membership && data.membership === "restricted" ? (
+        <form action={requestToJoin}>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <button className="text-button" type="submit">Ask to join</button>
+        </form>
+      ) : null}
+      {owner ? (
+        <form className="form-stack" action={saveCommunityGuidelines}>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <label htmlFor="community-guidelines">Guidelines</label>
+          <textarea id="community-guidelines" name="guidelines" maxLength={2000} rows={3} defaultValue={data.guidelines ?? ""} className="repo-search-input" />
+          <button className="text-button" type="submit">Save guidelines</button>
+        </form>
+      ) : null}
+      {owner ? (
+        <section aria-labelledby="community-requests-heading">
+          <h2 id="community-requests-heading">Requests</h2>
+          {(requests ?? []).length === 0 ? <p>No requests.</p> : null}
+          <ul className="repo-list" role="list">
+            {(requestPeople ?? []).map((person) => (
+              <li key={person.id}>
+                {person.display_name}
+                <form action={acceptCommunityRequest}>
+                  <input type="hidden" name="communityId" value={data.id} />
+                  <input type="hidden" name="slug" value={slug} />
+                  <input type="hidden" name="personId" value={person.id} />
+                  <button className="text-button" type="submit">Accept</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {membership?.role === "owner" ? (
         <CommunityDetailsForm communityId={data.id} slug={slug} name={data.name} description={data.description} tags={data.tags.join(", ")} />
       ) : null}
