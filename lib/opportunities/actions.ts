@@ -155,6 +155,67 @@ export async function setOpportunityProgress(formData: FormData) {
   redirect(back);
 }
 
+export async function addEventComment(formData: FormData) {
+  const opportunityId = String(formData.get("opportunityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const content = String(formData.get("content") ?? "").trim();
+  if (!idPattern.test(opportunityId) || !isProjectSlug(slug) || content.length < 1 || content.length > 2000) return;
+  const back = `/opportunities/${slug}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { data: opportunity } = await supabase
+    .from("opportunities")
+    .select("id, category")
+    .eq("id", opportunityId)
+    .eq("slug", slug)
+    .in("category", ["workshop", "maker_event"])
+    .eq("is_published", true)
+    .is("removed_at", null)
+    .maybeSingle();
+  if (!opportunity) return;
+  const { data: post } = await supabase
+    .from("posts")
+    .select("id")
+    .eq("opportunity_id", opportunityId)
+    .is("removed_at", null)
+    .maybeSingle();
+  if (!post) return;
+  const { error } = await supabase.from("comments").insert({
+    post_id: post.id,
+    author_id: member.id,
+    content,
+  });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}
+
+export async function setEventFollowup(formData: FormData) {
+  const opportunityId = String(formData.get("opportunityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const note = String(formData.get("summary") ?? "").trim().slice(0, 2000);
+  const project = String(formData.get("project") ?? "");
+  if (!idPattern.test(opportunityId) || !isProjectSlug(slug)) return;
+  if (project && !idPattern.test(project)) return;
+  const back = `/opportunities/${slug}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_event_followup", {
+    target: opportunityId,
+    note,
+    project: project || null,
+  });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}
+
 export async function withdrawOpportunity(formData: FormData) {
   const member = await getMember();
   if (!member) redirect("/profile?next=/opportunities");

@@ -226,11 +226,11 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 - [x] Discover upcoming events, hackathons, workshops, meetups and presentations
 - [x] Online and offline events
-- [ ] Registration links, save, calendar, reminders
+- [x] Registration links, save, calendar, reminders
 - [ ] Create community events
-- [ ] Event discussion threads
+- [x] Event discussion threads
 - [x] Event announcements
-- [ ] Post-event summaries and project showcases
+- [x] Post-event summaries and project showcases
 
 ## 12. Notifications
 
@@ -238,7 +238,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Collaboration requests and updates
 - [x] Project invitations, updates and new contributors
 - [ ] Community announcements and invitations
-- [ ] Opportunity and event reminders
+- [x] Opportunity and event reminders
 - [x] Saved project updates
 - [x] System and security notifications
 - [x] Mark as read/unread
@@ -248,7 +248,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 - [x] Search people, projects, posts, communities, opportunities, events, skills and tags
 - [x] Search by discipline
-- [ ] Recent and suggested searches
+- [x] Recent and suggested searches
 - [ ] Search filters
 - [ ] Relevance ranking
 - [ ] Typo-tolerant search
