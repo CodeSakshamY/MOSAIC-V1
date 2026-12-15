@@ -1297,6 +1297,9 @@ isOneToOne: false
 "recent_profile_searches":
 { Args: Record<PropertyKey, never>; Returns: { "query": string }[]
                            },
+"similar_projects":
+{ Args: { "term": string }; Returns: { "id": string; "name": string; "slug": string; "category": string }[]
+                           },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
                            },

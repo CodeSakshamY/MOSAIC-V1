@@ -703,7 +703,12 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           .limit(8)
       ).data ?? []
     : [];
-  const matchedProjects = filters.type ? projects.filter((project) => project.category === filters.type) : projects;
+  const fuzzy = term.length >= 3 ? (await supabase.rpc("similar_projects", { term })).data ?? [] : [];
+  const projectRows = [...projects];
+  for (const row of fuzzy) {
+    if (!projectRows.some((item) => item.id === row.id)) projectRows.push(row);
+  }
+  const matchedProjects = filters.type ? projectRows.filter((project) => project.category === filters.type) : projectRows;
   const posts = term
     ? (
         await supabase

@@ -251,7 +251,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Recent and suggested searches
 - [x] Search filters
 - [x] Relevance ranking
-- [ ] Typo-tolerant search
+- [x] Typo-tolerant search
 - [ ] Related search suggestions
 
 ## 14. Reputation and contribution system
