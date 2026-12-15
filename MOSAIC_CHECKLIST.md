@@ -285,7 +285,7 @@ Not started. Future phase.
 - [x] Account settings page with real controls
 - [x] Email settings
 - [ ] Two-factor authentication
-- [ ] Connected accounts
+- [x] Connected accounts
 - [x] Privacy controls and profile visibility
 - [x] Follow and interaction controls
 - [x] Feed and interest preferences
