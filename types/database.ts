@@ -453,14 +453,14 @@ isOneToOne: false
                   ]
                 },"opportunity_saves": {
                   Row: {
-                    "created_at": string,"opportunity_id": string,"profile_id": string
+                    "created_at": string,"opportunity_id": string,"profile_id": string,"progress": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"opportunity_id": string,"profile_id": string
+                    "created_at"?: string,"opportunity_id": string,"profile_id": string,"progress"?: string
                   }
                   Update: {
-                    "created_at"?: string,"opportunity_id"?: string,"profile_id"?: string
+                    "created_at"?: string,"opportunity_id"?: string,"profile_id"?: string,"progress"?: string
                   }
                   Relationships: [
                     {
@@ -1281,6 +1281,9 @@ isOneToOne: false
                            },
 "staff_remove_report":
 { Args: { "report": string }; Returns: undefined
+                           },
+"set_opportunity_progress":
+{ Args: { "target": string; "choice": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number

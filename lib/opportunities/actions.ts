@@ -132,6 +132,29 @@ export async function toggleOpportunitySave(formData: FormData) {
   redirect(back);
 }
 
+const progressValues = ["saved", "applied", "shortlisted", "completed"] as const;
+
+export async function setOpportunityProgress(formData: FormData) {
+  const opportunityId = String(formData.get("opportunityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const progress = String(formData.get("progress") ?? "");
+  if (!idPattern.test(opportunityId) || !isProjectSlug(slug)) return;
+  if (!progressValues.includes(progress as (typeof progressValues)[number])) return;
+  const back = `/opportunities/${slug}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_opportunity_progress", {
+    target: opportunityId,
+    choice: progress,
+  });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}
+
 export async function withdrawOpportunity(formData: FormData) {
   const member = await getMember();
   if (!member) redirect("/profile?next=/opportunities");

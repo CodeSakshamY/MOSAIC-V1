@@ -330,7 +330,7 @@ PK `(opportunity_id, skill_id)`.
 
 ### opportunity_saves
 
-PK `(opportunity_id, profile_id)`. `created_at`. `ON DELETE CASCADE`.
+PK `(opportunity_id, profile_id)`. `created_at`. `progress` is `saved`, `applied`, `shortlisted`, or `completed`. `ON DELETE CASCADE`. `set_opportunity_progress` writes that value for the signed-in person.
 
 ### communities
 
@@ -667,6 +667,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `089_hidden_project_type.sql` | Discover can hide one project type for the signed-in person. |
 | `090_staff_check.sql` | A signed-in person can ask whether they are staff. |
 | `091_staff_remove_report.sql` | Staff can remove the post, project, comment, or opportunity on an open report. |
+| `092_opportunity_progress.sql` | A person can mark a listing saved, applied, shortlisted, or completed. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 

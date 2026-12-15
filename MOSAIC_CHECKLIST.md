@@ -190,7 +190,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Opportunity details and official application links
 - [x] Save opportunities
 - [ ] Deadline reminders
-- [ ] Mark as applied, shortlisted or completed
+- [x] Mark as applied, shortlisted or completed
 - [ ] Community-submitted opportunities
 - [x] Report outdated or misleading listings
 - [x] Opportunity verification and moderation
