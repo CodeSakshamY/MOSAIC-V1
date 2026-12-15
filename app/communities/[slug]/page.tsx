@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsForm";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
@@ -17,7 +18,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
   const supabase = await createClient();
   const { data } = await supabase
     .from("communities")
-    .select("id, name, description, category, created_by")
+    .select("id, name, description, category, created_by, avatar_url")
     .eq("slug", slug)
     .is("removed_at", null)
     .maybeSingle();
@@ -34,7 +35,11 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
   return (
     <SectionPage editorial title={data.name} lede={communityCategoryLabel(data.category)}>
       <p>{data.description}</p>
+      {data.avatar_url ? <img src={data.avatar_url} alt="" className="record-photo" /> : null}
       {membership?.role === "owner" ? <p>You are the owner.</p> : null}
+      {membership?.role === "owner" ? (
+        <CommunityDetailsForm communityId={data.id} slug={slug} name={data.name} description={data.description} />
+      ) : null}
     </SectionPage>
   );
 }

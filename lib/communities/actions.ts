@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMember, memberGate } from "@/lib/auth/session";
 import { isCommunityCategory } from "@/lib/communities/categories";
+import { photoLimits, storeUserFile } from "@/lib/media/store";
 import { isProjectSlug, projectSlug } from "@/lib/projects/slug";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,5 +33,45 @@ export async function createCommunity(_state: { error?: string } | null, formDat
   });
   if (error) return { error: "That community was not created." };
   revalidatePath("/communities");
+  redirect(`/communities/${slug}`);
+}
+
+export async function updateCommunity(_state: { error?: string } | null, formData: FormData) {
+  const member = await getMember();
+  if (!member) redirect("/profile?next=/communities");
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const communityId = String(formData.get("communityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  const description = String(formData.get("description") ?? "").trim().slice(0, 2000);
+  if (!/^[0-9a-f-]{36}$/i.test(communityId) || !isProjectSlug(slug)) return { error: "That community was not found." };
+  if (name.length < 3) return { error: "Add a name of at least 3 characters." };
+  if (!description) return { error: "Describe the community." };
+  const supabase = await createClient();
+  const { data: membership } = await supabase
+    .from("community_members")
+    .select("role")
+    .eq("community_id", communityId)
+    .eq("profile_id", member.id)
+    .eq("role", "owner")
+    .maybeSingle();
+  if (!membership) return { error: "Only the owner can change this community." };
+  const cover = await storeUserFile(supabase, member.id, formData.get("cover"), {
+    bucket: "community-images",
+    maxBytes: photoLimits.cover.maxBytes,
+    maxEdge: photoLimits.cover.maxEdge,
+  });
+  if (!cover.ok) return { error: cover.error };
+  const { error } = await supabase
+    .from("communities")
+    .update({
+      name,
+      description,
+      ...(cover.url ? { avatar_url: cover.url } : {}),
+    })
+    .eq("id", communityId);
+  if (error) return { error: "The community was not saved." };
+  revalidatePath(`/communities/${slug}`);
   redirect(`/communities/${slug}`);
 }
