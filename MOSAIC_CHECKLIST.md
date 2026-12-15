@@ -263,7 +263,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Helpful answer recognition
 - [x] Open-source contribution links
 - [x] Peer endorsements for specific skills
-- [ ] Builder badges with transparent criteria
+- [x] Builder badges with transparent criteria
 - [x] Research and competition achievements as their own records
 - [x] Project lineage and remix attribution beyond the parent link
 - [ ] Community reputation

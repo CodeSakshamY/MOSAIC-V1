@@ -274,6 +274,23 @@ export async function ProfessionalProfile({
     .sort((left, right) => (right.profile_featured_at ?? "").localeCompare(left.profile_featured_at ?? ""));
   const completed = owned.filter((project) => project.status === "completed");
   const current = owned.filter((project) => project.status !== "completed");
+  const { count: helpfulCount } = await supabase
+    .from("comments")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", profileId)
+    .not("helpful_at", "is", null)
+    .is("removed_at", null);
+  const badges = [
+    owned.some((project) => project.visibility === "public")
+      ? { name: "Published a project", rule: "Shown because this person has a public project." }
+      : null,
+    (buildLogResult.data ?? []).length > 0
+      ? { name: "Wrote a build log", rule: "Shown because this person wrote a build log." }
+      : null,
+    (helpfulCount ?? 0) > 0
+      ? { name: "Helpful comment", rule: "Shown because a post author marked one of this person's comments helpful." }
+      : null,
+  ].flatMap((badge) => (badge ? [badge] : []));
   const profileParts = [
     { label: "Username", done: Boolean(profile.username) },
     { label: "Name", done: profile.display_name.trim().length > 0 },
@@ -459,6 +476,20 @@ export async function ProfessionalProfile({
           </form>
         </section>
       ) : null}
+
+      <section className="profile-section" aria-labelledby="badges-heading">
+        <h2 id="badges-heading">Badges</h2>
+        <p className="form-note">A badge is shown only when its condition is true. There is no score.</p>
+        {badges.length === 0 ? <p>No badges yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {badges.map((badge) => (
+            <li key={badge.name} className="repo-row">
+              <strong>{badge.name}</strong>
+              <p>{badge.rule}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {(skillRows.data ?? []).length > 0 ? (
         <section className="profile-section" aria-labelledby="skills-heading">
