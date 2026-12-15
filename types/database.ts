@@ -239,14 +239,14 @@ isOneToOne: false
                   ]
                 },"community_posts": {
                   Row: {
-                    "community_id": string,"created_at": string,"post_id": string
+                    "community_id": string,"created_at": string,"pinned": boolean,"post_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "community_id": string,"created_at"?: string,"post_id": string
+                    "community_id": string,"created_at"?: string,"pinned"?: boolean,"post_id": string
                   }
                   Update: {
-                    "community_id"?: string,"created_at"?: string,"post_id"?: string
+                    "community_id"?: string,"created_at"?: string,"pinned"?: boolean,"post_id"?: string
                   }
                   Relationships: [
                     {
@@ -955,6 +955,18 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"community_resources": {
+                  Row: {
+                    "community_id": string,"created_at": string,"created_by": string,"id": string,"title": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"created_at"?: string,"created_by": string,"id"?: string,"title": string,"url": string
+                  }
+                  Update: {
+                    "community_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"title"?: string,"url"?: string
+                  }
+                  Relationships: []
                 },"community_events": {
                   Row: {
                     "community_id": string,"created_at": string,"opportunity_id": string
@@ -1356,6 +1368,15 @@ isOneToOne: false
                            },
 "link_community_event":
 { Args: { "community": string; "opportunity": string }; Returns: undefined
+                           },
+"pin_community_post":
+{ Args: { "community": string; "post": string }; Returns: undefined
+                           },
+"add_community_resource":
+{ Args: { "community": string; "label": string; "link": string }; Returns: undefined
+                           },
+"set_community_moderator":
+{ Args: { "community": string; "username": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number

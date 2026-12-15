@@ -202,7 +202,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Public, private or restricted membership
 - [x] Categories and tags
 - [x] Community feed, discussions, questions, projects, events
-- [ ] Pinned posts, resources, member directory, moderators
+- [x] Pinned posts, resources, member directory, moderators
 - [ ] Membership requests and community guidelines
 - [ ] Announcements, polls and resource sharing
 - [ ] Community discovery

@@ -683,6 +683,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `105_community_tags.sql` | A community can keep up to eight short tags. |
 | `106_community_feed.sql` | A community can hold posts, questions, projects, and events. |
 | `107_community_post_type.sql` | A community post stores its kind as a post type. |
+| `108_community_directory.sql` | The owner can pin a post, add a resource link, and name a moderator. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 

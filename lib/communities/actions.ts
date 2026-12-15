@@ -177,6 +177,45 @@ export async function commentOnCommunity(formData: FormData) {
   redirect(back.path);
 }
 
+export async function pinCommunityPost(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const post = String(formData.get("postId") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(post)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pin_community_post", { community: back.id, post });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function addCommunityResource(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_community_resource", {
+    community: back.id,
+    label: String(formData.get("title") ?? ""),
+    link: String(formData.get("url") ?? ""),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function setCommunityModerator(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_community_moderator", {
+    community: back.id,
+    username: String(formData.get("username") ?? ""),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
 async function communityBack(formData: FormData) {
   const id = String(formData.get("communityId") ?? "");
   const slug = String(formData.get("slug") ?? "");
