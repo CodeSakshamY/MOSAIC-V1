@@ -314,7 +314,7 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [ ] Optimised media delivery
 - [x] Responsive web application
 - [x] Mobile navigation
-- [ ] PWA support
+- [x] PWA support
 - [x] Search indexing
 - [ ] Background jobs
 - [ ] Email delivery beyond local development mail

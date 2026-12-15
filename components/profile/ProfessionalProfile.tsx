@@ -512,7 +512,7 @@ export async function ProfessionalProfile({
                     <form action={toggleSkillEndorsement}>
                       <input type="hidden" name="profileId" value={profileId} />
                       <input type="hidden" name="skillId" value={skill.id} />
-                      <input type="hidden" name="username" value={profile.username} />
+                      <input type="hidden" name="username" value={profile.username ?? ""} />
                       <button className="text-button" type="submit" aria-pressed={mine}>
                         {mine ? "Endorsed" : "Endorse"}
                       </button>

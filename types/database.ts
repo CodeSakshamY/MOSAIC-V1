@@ -955,6 +955,18 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"skill_endorsements": {
+                  Row: {
+                    "created_at": string,"endorser_id": string,"profile_id": string,"skill_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"endorser_id": string,"profile_id": string,"skill_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"endorser_id"?: string,"profile_id"?: string,"skill_id"?: string
+                  }
+                  Relationships: []
                 },"mutes": {
                   Row: {
                     "created_at": string,"muted_id": string,"profile_id": string
