@@ -224,7 +224,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 ## 11. Events and calendar
 
-- [ ] Discover upcoming events, hackathons, workshops, meetups and presentations
+- [x] Discover upcoming events, hackathons, workshops, meetups and presentations
 - [ ] Online and offline events
 - [ ] Registration links, save, calendar, reminders
 - [ ] Create community events
