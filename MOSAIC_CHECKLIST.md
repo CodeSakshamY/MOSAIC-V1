@@ -197,7 +197,7 @@ Status is what a person can do in the app today. A database table with no screen
 
 ## 9. Communities
 
-- [ ] Create a community
+- [x] Create a community
 - [ ] Community name, description and cover
 - [ ] Public, private or restricted membership
 - [ ] Categories and tags
