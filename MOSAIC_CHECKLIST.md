@@ -200,7 +200,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Create a community
 - [x] Community name, description and cover
 - [x] Public, private or restricted membership
-- [ ] Categories and tags
+- [x] Categories and tags
 - [ ] Community feed, discussions, questions, projects, events
 - [ ] Pinned posts, resources, member directory, moderators
 - [ ] Membership requests and community guidelines

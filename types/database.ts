@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"communities": {
                   Row: {
-                    "avatar_url": string | null,"category": Database["public"]['Enums']["community_category"],"created_at": string,"created_by": string,"description": string,"id": string,"is_demo": boolean,"membership": string,"name": string,"removed_at": string | null,"slug": string,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
+                    "avatar_url": string | null,"category": Database["public"]['Enums']["community_category"],"created_at": string,"created_by": string,"description": string,"id": string,"is_demo": boolean,"membership": string,"name": string,"removed_at": string | null,"slug": string,"tags": string[],"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"category": Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by": string,"description": string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name": string,"removed_at"?: string | null,"slug": string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "avatar_url"?: string | null,"category": Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by": string,"description": string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name": string,"removed_at"?: string | null,"slug": string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "avatar_url"?: string | null,"category"?: Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name"?: string,"removed_at"?: string | null,"slug"?: string,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "avatar_url"?: string | null,"category"?: Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name"?: string,"removed_at"?: string | null,"slug"?: string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {

@@ -29,6 +29,11 @@ export function CommunityForm() {
           ))}
         </select>
       </div>
+      <div className="field">
+        <Label htmlFor="community-tags">Tags</Label>
+        <Input id="community-tags" name="tags" maxLength={200} placeholder="sensors, schools" />
+        <p className="form-note">Up to 8 single words, separated by commas.</p>
+      </div>
       {state?.error ? (
         <p className="form-error" role="alert">
           {state.error}

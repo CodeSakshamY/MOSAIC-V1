@@ -19,7 +19,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
   const supabase = await createClient();
   const { data } = await supabase
     .from("communities")
-    .select("id, name, description, category, created_by, avatar_url, membership")
+    .select("id, name, description, category, created_by, avatar_url, membership, tags")
     .eq("slug", slug)
     .is("removed_at", null)
     .maybeSingle();
@@ -37,10 +37,17 @@ export default async function CommunityPage({ params }: { params: Promise<{ slug
     <SectionPage editorial title={data.name} lede={communityCategoryLabel(data.category)}>
       <p>{data.description}</p>
       <p>{data.membership === "restricted" ? "Joining needs approval." : data.membership === "private" ? "Private" : "Public"}</p>
+      {data.tags.length > 0 ? (
+        <ul className="skill-row" role="list">
+          {data.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      ) : null}
       {data.avatar_url ? <img src={data.avatar_url} alt="" className="record-photo" /> : null}
       {membership?.role === "owner" ? <p>You are the owner.</p> : null}
       {membership?.role === "owner" ? (
-        <CommunityDetailsForm communityId={data.id} slug={slug} name={data.name} description={data.description} />
+        <CommunityDetailsForm communityId={data.id} slug={slug} name={data.name} description={data.description} tags={data.tags.join(", ")} />
       ) : null}
       {membership?.role === "owner" ? (
         <form className="form-stack" action={saveCommunityMembership}>

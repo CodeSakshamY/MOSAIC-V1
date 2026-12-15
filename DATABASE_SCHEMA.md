@@ -680,6 +680,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `102_profile_locale.sql` | The account language is English or Hindi and is used for dates. |
 | `103_ai_assisted_posts.sql` | The author can label a post as written with AI. The label cannot be changed later. |
 | `104_community_membership.sql` | A community can be public, private, or restricted. |
+| `105_community_tags.sql` | A community can keep up to eight short tags. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
