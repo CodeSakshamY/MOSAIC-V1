@@ -553,6 +553,9 @@ async function ProjectView({
               <ContributionHistory entries={contributions} />
               <ProjectDiscussion projectId={project.id} />
               <ScopedMessages context="project" targetId={project.id} slug={project.slug} canWrite />
+              {isOwner || onProject ? (
+                <ScopedMessages context="team" targetId={project.id} slug={project.slug} canWrite />
+              ) : null}
               <Collaboration
                 projectId={project.id}
                 slug={project.slug}
