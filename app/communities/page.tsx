@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: "Communities",
 };
 
+export const instant = false;
+
 export default async function CommunitiesPage() {
   const member = await getMember();
   const signedIn = Boolean(member?.onboardingComplete && !member.suspended && !member.deletedAt);

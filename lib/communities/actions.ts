@@ -118,3 +118,72 @@ export async function saveCommunityMembership(formData: FormData) {
   revalidatePath(`/communities/${slug}`);
   redirect(`/communities/${slug}`);
 }
+
+export async function addCommunityPost(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_community_post", {
+    community: back.id,
+    kind: String(formData.get("kind") ?? ""),
+    title: String(formData.get("title") ?? ""),
+    body: String(formData.get("body") ?? ""),
+  });
+  if (error) redirect(`${back.path}?feed=failed`);
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function linkCommunityProject(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const project = String(formData.get("projectId") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(project)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("link_community_project", { community: back.id, project });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function linkCommunityEvent(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const opportunity = String(formData.get("opportunityId") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(opportunity)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("link_community_event", { community: back.id, opportunity });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function commentOnCommunity(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const postId = String(formData.get("postId") ?? "");
+  const content = String(formData.get("content") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(postId) || content.length < 1) return;
+  const member = await getMember();
+  if (!member) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("comments").insert({
+    post_id: postId,
+    author_id: member.id,
+    content: content.slice(0, 2000),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+async function communityBack(formData: FormData) {
+  const id = String(formData.get("communityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !isProjectSlug(slug)) return null;
+  const member = await getMember();
+  if (!member) redirect("/profile?next=/communities");
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  return { id, path: `/communities/${slug}` };
+}

@@ -681,6 +681,8 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `103_ai_assisted_posts.sql` | The author can label a post as written with AI. The label cannot be changed later. |
 | `104_community_membership.sql` | A community can be public, private, or restricted. |
 | `105_community_tags.sql` | A community can keep up to eight short tags. |
+| `106_community_feed.sql` | A community can hold posts, questions, projects, and events. |
+| `107_community_post_type.sql` | A community post stores its kind as a post type. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 

@@ -955,6 +955,30 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"community_events": {
+                  Row: {
+                    "community_id": string,"created_at": string,"opportunity_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"created_at"?: string,"opportunity_id": string
+                  }
+                  Update: {
+                    "community_id"?: string,"created_at"?: string,"opportunity_id"?: string
+                  }
+                  Relationships: []
+                },"community_projects": {
+                  Row: {
+                    "community_id": string,"created_at": string,"project_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"created_at"?: string,"project_id": string
+                  }
+                  Update: {
+                    "community_id"?: string,"created_at"?: string,"project_id"?: string
+                  }
+                  Relationships: []
                 },"skill_endorsements": {
                   Row: {
                     "created_at": string,"endorser_id": string,"profile_id": string,"skill_id": string
@@ -1323,6 +1347,15 @@ isOneToOne: false
                            },
 "save_locale":
 { Args: { "choice": string }; Returns: undefined
+                           },
+"add_community_post":
+{ Args: { "community": string; "kind": string; "title": string; "body": string }; Returns: undefined
+                           },
+"link_community_project":
+{ Args: { "community": string; "project": string }; Returns: undefined
+                           },
+"link_community_event":
+{ Args: { "community": string; "opportunity": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
