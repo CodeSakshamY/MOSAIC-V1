@@ -258,7 +258,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 - [x] Contribution history on a profile (projects contributed to, merged pull requests)
 - [x] Project contributor credits as a public credit list
-- [ ] Verified achievements
+- [x] Verified achievements
 - [ ] Community contribution recognition
 - [ ] Helpful answer recognition
 - [ ] Open-source contribution links

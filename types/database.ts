@@ -1300,6 +1300,9 @@ isOneToOne: false
 "similar_projects":
 { Args: { "term": string }; Returns: { "id": string; "name": string; "slug": string; "category": string }[]
                            },
+"verified_achievements":
+{ Args: { "ids": string[] }; Returns: string[]
+                           },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
                            },

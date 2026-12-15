@@ -7,7 +7,7 @@ const migrationsDir = "supabase/migrations";
 describe("phase 2 database files", () => {
   it("ships migrations 001 through 016, later additions, and no 017 feed file", () => {
     const files = readdirSync(migrationsDir).filter((file) => file.endsWith(".sql")).sort();
-    expect(files).toHaveLength(97);
+    expect(files).toHaveLength(98);
     expect(files[0]).toBe("001_initial_extensions.sql");
     expect(files[15]).toBe("016_seed_reference.sql");
     expect(files[16]).toBe("018_member_status.sql");
@@ -91,6 +91,7 @@ describe("phase 2 database files", () => {
     expect(files[94]).toBe("096_event_followup.sql");
     expect(files[95]).toBe("097_profile_searches.sql");
     expect(files[96]).toBe("098_similar_projects.sql");
+    expect(files[97]).toBe("099_achievement_checks.sql");
     expect(files.some((file) => file.startsWith("017_"))).toBe(false);
   });
 

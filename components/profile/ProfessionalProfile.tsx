@@ -134,6 +134,11 @@ export async function ProfessionalProfile({
 
   const profile = profileResult.data;
   if (!profile?.username) return null;
+  const achievementIds = (achievementResult.data ?? []).map((item) => item.id);
+  const { data: verifiedIds } = achievementIds.length
+    ? await supabase.rpc("verified_achievements", { ids: achievementIds })
+    : { data: [] as string[] };
+  const verifiedAchievements = new Set(verifiedIds ?? []);
 
   const viewer = await getMember();
   const signedIn = Boolean(viewer && !memberGate(viewer));
@@ -695,6 +700,7 @@ export async function ProfessionalProfile({
           title: item.title ?? "Achievement",
           body: item.content,
           image: item.media_urls[0] ?? null,
+          verified: verifiedAchievements.has(item.id),
           kind: "achievement",
         }))}
       />
