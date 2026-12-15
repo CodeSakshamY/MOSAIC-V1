@@ -689,6 +689,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `111_fix_community_moderator.sql` | Naming a moderator stores that person. |
 | `112_community_join.sql` | A builder can join a public community, or follow it without becoming a member. |
 | `113_community_event.sql` | The owner can create a workshop on the community page. |
+| `114_community_notices.sql` | An announcement notifies members, and an invitation notifies the person named. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 

@@ -4,7 +4,7 @@ import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsF
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
-import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, createCommunityEvent, joinCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, toggleCommunityFollow, voteCommunityPoll } from "@/lib/communities/actions";
+import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, createCommunityEvent, inviteToCommunity, joinCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, toggleCommunityFollow, voteCommunityPoll } from "@/lib/communities/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -329,13 +329,22 @@ export default async function CommunityPage({
           ))}
         </ul>
         {owner ? (
-          <form className="form-stack" action={setCommunityModerator}>
-            <input type="hidden" name="communityId" value={data.id} />
-            <input type="hidden" name="slug" value={slug} />
-            <label htmlFor="moderator-username">Moderator username</label>
-            <input id="moderator-username" name="username" required maxLength={30} className="repo-search-input" />
-            <button className="text-button" type="submit">Make moderator</button>
-          </form>
+          <>
+            <form className="form-stack" action={setCommunityModerator}>
+              <input type="hidden" name="communityId" value={data.id} />
+              <input type="hidden" name="slug" value={slug} />
+              <label htmlFor="moderator-username">Moderator username</label>
+              <input id="moderator-username" name="username" required maxLength={30} className="repo-search-input" />
+              <button className="text-button" type="submit">Make moderator</button>
+            </form>
+            <form className="form-stack" action={inviteToCommunity}>
+              <input type="hidden" name="communityId" value={data.id} />
+              <input type="hidden" name="slug" value={slug} />
+              <label htmlFor="invite-username">Invite username</label>
+              <input id="invite-username" name="username" required maxLength={30} className="repo-search-input" />
+              <button className="text-button" type="submit">Invite</button>
+            </form>
+          </>
         ) : null}
       </section>
       <section aria-labelledby="community-projects-heading">

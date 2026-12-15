@@ -237,7 +237,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] New followers, reactions, comments, replies, mentions
 - [x] Collaboration requests and updates
 - [x] Project invitations, updates and new contributors
-- [ ] Community announcements and invitations
+- [x] Community announcements and invitations
 - [x] Opportunity and event reminders
 - [x] Saved project updates
 - [x] System and security notifications

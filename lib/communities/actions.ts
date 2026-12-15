@@ -318,6 +318,19 @@ export async function createCommunityEvent(formData: FormData) {
   redirect(back.path);
 }
 
+export async function inviteToCommunity(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("invite_to_community", {
+    community: back.id,
+    username: String(formData.get("username") ?? ""),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
 export async function joinCommunity(formData: FormData) {
   const back = await communityBack(formData);
   if (!back) return;
