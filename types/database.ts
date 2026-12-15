@@ -1435,6 +1435,9 @@ isOneToOne: false
 "join_community":
 { Args: { "community": string }; Returns: undefined
                            },
+"create_community_event":
+{ Args: { "community": string; "label": string; "body": string; "link": string; "event_slug": string; "start_on": string; "online": boolean }; Returns: undefined
+                           },
 "toggle_community_follow":
 { Args: { "community": string }; Returns: undefined
                            },
