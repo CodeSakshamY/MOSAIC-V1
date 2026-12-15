@@ -4,7 +4,7 @@ import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsF
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
-import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, joinCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, toggleCommunityFollow, voteCommunityPoll } from "@/lib/communities/actions";
+import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, createCommunityEvent, inviteToCommunity, joinCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, toggleCommunityFollow, voteCommunityPoll } from "@/lib/communities/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -329,13 +329,22 @@ export default async function CommunityPage({
           ))}
         </ul>
         {owner ? (
-          <form className="form-stack" action={setCommunityModerator}>
-            <input type="hidden" name="communityId" value={data.id} />
-            <input type="hidden" name="slug" value={slug} />
-            <label htmlFor="moderator-username">Moderator username</label>
-            <input id="moderator-username" name="username" required maxLength={30} className="repo-search-input" />
-            <button className="text-button" type="submit">Make moderator</button>
-          </form>
+          <>
+            <form className="form-stack" action={setCommunityModerator}>
+              <input type="hidden" name="communityId" value={data.id} />
+              <input type="hidden" name="slug" value={slug} />
+              <label htmlFor="moderator-username">Moderator username</label>
+              <input id="moderator-username" name="username" required maxLength={30} className="repo-search-input" />
+              <button className="text-button" type="submit">Make moderator</button>
+            </form>
+            <form className="form-stack" action={inviteToCommunity}>
+              <input type="hidden" name="communityId" value={data.id} />
+              <input type="hidden" name="slug" value={slug} />
+              <label htmlFor="invite-username">Invite username</label>
+              <input id="invite-username" name="username" required maxLength={30} className="repo-search-input" />
+              <button className="text-button" type="submit">Invite</button>
+            </form>
+          </>
         ) : null}
       </section>
       <section aria-labelledby="community-projects-heading">
@@ -359,23 +368,41 @@ export default async function CommunityPage({
             </li>
           ))}
         </ul>
-      </section>
-      {owner ? (
-        <>
-          <form className="form-stack" action={addCommunityPost}>
+        {owner ? (
+          <form className="form-stack" action={createCommunityEvent}>
             <input type="hidden" name="communityId" value={data.id} />
             <input type="hidden" name="slug" value={slug} />
-            <label htmlFor="community-post-kind">Kind</label>
-            <select id="community-post-kind" name="kind" className="field-select" defaultValue="idea">
-              <option value="idea">Post</option>
-              <option value="help">Question</option>
-            </select>
-            <label htmlFor="community-post-title">Title</label>
-            <input id="community-post-title" name="title" required minLength={3} maxLength={160} className="repo-search-input" />
-            <label htmlFor="community-post-body">Text</label>
-            <textarea id="community-post-body" name="body" required maxLength={8000} rows={3} className="repo-search-input" />
-            <button className="text-button" type="submit">Publish in the community</button>
+            <label htmlFor="event-title">Event title</label>
+            <input id="event-title" name="title" required minLength={3} maxLength={160} className="repo-search-input" />
+            <label htmlFor="event-body">Event description</label>
+            <textarea id="event-body" name="body" required maxLength={8000} rows={2} className="repo-search-input" />
+            <label htmlFor="event-url">Registration link</label>
+            <input id="event-url" name="url" type="url" required placeholder="https://" className="repo-search-input" />
+            <label htmlFor="event-date">Date</label>
+            <input id="event-date" name="start" type="date" required className="repo-search-input" />
+            <label htmlFor="event-online"><input id="event-online" name="online" type="checkbox" value="1" /> Online</label>
+            <button className="text-button" type="submit">Create event</button>
           </form>
+        ) : null}
+      </section>
+      {membership ? (
+        <form className="form-stack" action={addCommunityPost}>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <label htmlFor="community-post-kind">Kind</label>
+          <select id="community-post-kind" name="kind" className="field-select" defaultValue="idea">
+            <option value="idea">Post</option>
+            <option value="help">Question</option>
+          </select>
+          <label htmlFor="community-post-title">Title</label>
+          <input id="community-post-title" name="title" required minLength={3} maxLength={160} className="repo-search-input" />
+          <label htmlFor="community-post-body">Text</label>
+          <textarea id="community-post-body" name="body" required maxLength={8000} rows={3} className="repo-search-input" />
+          <button className="text-button" type="submit">Publish in the community</button>
+        </form>
+      ) : null}
+      {owner ? (
+        <>
           <form className="form-stack" action={linkCommunityProject}>
             <input type="hidden" name="communityId" value={data.id} />
             <input type="hidden" name="slug" value={slug} />

@@ -207,7 +207,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Announcements, polls and resource sharing
 - [x] Community discovery
 - [x] Follow or join communities
-- [ ] Community-specific recommendations
+- [x] Community-specific recommendations
 
 ## 10. Messaging and communication
 
@@ -227,7 +227,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Discover upcoming events, hackathons, workshops, meetups and presentations
 - [x] Online and offline events
 - [x] Registration links, save, calendar, reminders
-- [ ] Create community events
+- [x] Create community events
 - [x] Event discussion threads
 - [x] Event announcements
 - [x] Post-event summaries and project showcases
@@ -237,7 +237,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] New followers, reactions, comments, replies, mentions
 - [x] Collaboration requests and updates
 - [x] Project invitations, updates and new contributors
-- [ ] Community announcements and invitations
+- [x] Community announcements and invitations
 - [x] Opportunity and event reminders
 - [x] Saved project updates
 - [x] System and security notifications
@@ -259,14 +259,14 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Contribution history on a profile (projects contributed to, merged pull requests)
 - [x] Project contributor credits as a public credit list
 - [x] Verified achievements
-- [ ] Community contribution recognition
+- [x] Community contribution recognition
 - [x] Helpful answer recognition
 - [x] Open-source contribution links
 - [x] Peer endorsements for specific skills
 - [x] Builder badges with transparent criteria
 - [x] Research and competition achievements as their own records
 - [x] Project lineage and remix attribution beyond the parent link
-- [ ] Community reputation
+- [x] Community reputation
 - [x] Quality-based recognition
 
 ## 15. AI-powered features

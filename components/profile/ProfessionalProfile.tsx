@@ -280,6 +280,30 @@ export async function ProfessionalProfile({
     .eq("author_id", profileId)
     .not("helpful_at", "is", null)
     .is("removed_at", null);
+  const { data: authoredPosts } = await supabase.from("posts").select("id").eq("author_id", profileId).is("removed_at", null).limit(200);
+  const authoredIds = (authoredPosts ?? []).map((post) => post.id);
+  const { count: communityPostCount } = authoredIds.length
+    ? await supabase.from("community_posts").select("post_id", { count: "exact", head: true }).in("post_id", authoredIds)
+    : { count: 0 };
+  const { count: communityResourceCount } = await supabase
+    .from("community_resources")
+    .select("id", { count: "exact", head: true })
+    .eq("created_by", profileId);
+  const communityContributions = (communityPostCount ?? 0) + (communityResourceCount ?? 0);
+  const { data: roleRows } = await supabase
+    .from("community_members")
+    .select("role, community_id")
+    .eq("profile_id", profileId)
+    .in("role", ["owner", "moderator"]);
+  const roleIds = (roleRows ?? []).map((row) => row.community_id);
+  const { data: roleCommunities } = roleIds.length
+    ? await supabase.from("communities").select("id, name, slug").in("id", roleIds).eq("visibility", "public").is("removed_at", null)
+    : { data: [] };
+  const communityRoles = (roleRows ?? []).flatMap((row) => {
+    const community = (roleCommunities ?? []).find((item) => item.id === row.community_id);
+    const label = row.role === "owner" ? "Owner" : row.role === "moderator" ? "Moderator" : null;
+    return community && label ? [{ id: community.id, name: community.name, slug: community.slug, label }] : [];
+  });
   const badges = [
     owned.some((project) => project.visibility === "public")
       ? { name: "Published a project", rule: "Shown because this person has a public project." }
@@ -495,6 +519,21 @@ export async function ProfessionalProfile({
         <h2 id="recognition-heading">Recognition</h2>
         <p>Helpful comments: {helpfulCount ?? 0}</p>
         <p className="form-note">This counts comments a post author marked helpful. It is not a score.</p>
+        <p>Community contributions: {communityContributions}</p>
+        <p className="form-note">This counts posts and links this person added in a community. It is not a score.</p>
+      </section>
+
+      <section className="profile-section" aria-labelledby="community-roles-heading">
+        <h2 id="community-roles-heading">Community roles</h2>
+        <p className="form-note">A role is the job this person has in that community. It is not a score.</p>
+        {communityRoles.length === 0 ? <p>No community roles yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {communityRoles.map((role) => (
+            <li key={role.id}>
+              <Link href={`/communities/${role.slug}`}>{role.label} of {role.name}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {(skillRows.data ?? []).length > 0 ? (

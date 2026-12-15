@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMember, memberGate } from "@/lib/auth/session";
+import { parseWebsite } from "@/lib/auth/validation";
 import { isCommunityCategory } from "@/lib/communities/categories";
 import { photoLimits, storeUserFile } from "@/lib/media/store";
 import { isProjectSlug, projectSlug } from "@/lib/projects/slug";
@@ -288,6 +289,43 @@ export async function voteCommunityPoll(formData: FormData) {
   if (!/^[0-9a-f-]{36}$/i.test(poll)) return;
   const supabase = await createClient();
   const { error } = await supabase.rpc("vote_community_poll", { poll, choice });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function createCommunityEvent(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const title = String(formData.get("title") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  const link = parseWebsite(String(formData.get("url") ?? ""));
+  const start = String(formData.get("start") ?? "").trim();
+  const eventSlug = projectSlug(`event ${title}`);
+  if (title.length < 3 || !body || !link.ok || !link.website || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !isProjectSlug(eventSlug)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_community_event", {
+    community: back.id,
+    label: title,
+    body,
+    link: link.website,
+    event_slug: eventSlug,
+    start_on: start,
+    online: formData.get("online") === "1",
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function inviteToCommunity(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("invite_to_community", {
+    community: back.id,
+    username: String(formData.get("username") ?? ""),
+  });
   if (error) return;
   revalidatePath(back.path);
   redirect(back.path);

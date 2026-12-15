@@ -5,7 +5,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 ## Git
 
 - Feature branch: `cursor/auth-onboarding-public-browse`. It stays ahead of its own remote. Do not push that branch unless asked.
-- `origin/main` includes open communities through join and follow. A builder can create one, edit its name, description, and cover, choose public, private, or restricted, set a category and tags, and post, ask, discuss, and link a project and an event. The owner can pin a post, share a resource, name a moderator, write guidelines, and accept a join request. A community can announce and open a two-choice poll. A member can share a link. Discover lists public communities as links. A public community can be joined, and following it does not add a member. There is still no chat. They are merged to `main` with this update.
+- `origin/main` includes open communities through roles on a profile. Discover suggests other communities that share a category or tag with one the builder joined. The owner can create a workshop on the community page. An announcement notifies members, and an invitation notifies the person named. A profile counts community posts and links, and lists owner or moderator roles. There is still no chat and no direct messages. They are merged to `main` with this update.
 - Do not push unless asked. Do not force-push `main`. Do not change git config.
 - Leave `test-results/` and `.env.local` untracked.
 - Check `git log origin/main -1` before assuming a later local commit is on main.
@@ -27,7 +27,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 - No direct messages. Open communities exist. `profile_communities` is still a list of names a person typed, separate from those communities.
 - Do not invent deadlines, trending scores, photos of real people, or recommended groups.
 - RLS stays on. Server auth uses `getClaims()`, not `getSession()`. Call `await connection()` before creating a Supabase client. `getMember` already does that. Do not wrap signed-in data in `"use cache"`. Pages that redirect export `instant = false`.
-- Do not edit an applied migration. The next file is `113_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 111, last file `112_community_join.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
+- Do not edit an applied migration. The next file is `115_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 113, last file `114_community_notices.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
 - Types in `types/database.ts` are hand-patched. An insert the client cannot see because of RLS often still succeeds and then fails on `RETURNING`. Update only the columns you mean to change, or do the write in a security-definer function. That is why `staff_remove_report` exists.
 - `is_trusted_writer` is true for the local postgres role or while `app.system_write` / `app.anonymizing` is set. Do not treat `current_user` alone as staff inside a definer function.
 - Demo rows stay hidden unless `app.allow_demo` is set. The app does not set it. `ALLOW_DEMO_CONTENT` must stay off in any hosted environment.
@@ -78,15 +78,16 @@ Run that through `docker exec supabase_db_cursor_saksham psql -U postgres -d pos
 
 ## Left unfinished on purpose
 
-An onboarded builder can create a community, edit its name, description, and cover, and set it public, private, or restricted. It has a category and tags. The page can hold a post, a question, a discussion comment, a public project, an event, an announcement, a two-choice poll, and a link a member shares. The owner can pin a post, name a moderator, write guidelines, and accept a join request. Discover lists public communities as links. A public community can be joined. Following it does not make you a member. There is no chat and no direct messages.
+An onboarded builder can create a community, edit its name, description, and cover, and set it public, private, or restricted. It has a category and tags. The page can hold a post, a question, a discussion comment, a public project, an event the owner creates there, an announcement, a two-choice poll, and a link a member shares. The owner can pin a post, name a moderator, write guidelines, accept a join request, and invite a person. An announcement notifies members. Discover lists public communities and suggests others with the same category or tag. A public community can be joined. Following it does not make you a member. A profile counts community posts and links, and lists owner or moderator roles. There is no score. There is no chat and no direct messages.
 
 These were left unfinished on purpose:
 
 - Two-factor sign-in. Do not add a half-finished factor that can lock people out.
 - Google sign-in. The button stays off until a real OAuth client exists.
-- Community-specific recommendations. Do not invent a recommended list.
+- Direct messages, collaboration chats, and group conversations. Do not start them unless the user asks.
+- Background jobs, production email, and the monitoring bundle. Do not tick a line unless every part is real.
 
-Do not start direct messages unless the user asks. The next open community line is community-specific recommendations.
+The community checklist is complete. The next open product lines are outside communities.
 
 ## Useful files
 

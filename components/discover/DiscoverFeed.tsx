@@ -387,6 +387,7 @@ async function ExperimentList() {
 
 async function CommunityList() {
   const supabase = await createClient();
+  const member = await getMember();
   const { data: groups } = await supabase
     .from("communities")
     .select("name, slug")
@@ -394,6 +395,27 @@ async function CommunityList() {
     .is("removed_at", null)
     .order("created_at", { ascending: false })
     .limit(20);
+  const { data: memberships } = member
+    ? await supabase.from("community_members").select("community_id").eq("profile_id", member.id)
+    : { data: [] };
+  const joinedIds = (memberships ?? []).map((row) => row.community_id);
+  const { data: joined } = joinedIds.length
+    ? await supabase.from("communities").select("id, category, tags").in("id", joinedIds)
+    : { data: [] };
+  const categories = new Set((joined ?? []).map((row) => row.category));
+  const tags = new Set((joined ?? []).flatMap((row) => row.tags));
+  const { data: candidates } = member
+    ? await supabase
+        .from("communities")
+        .select("id, name, slug, category, tags")
+        .eq("visibility", "public")
+        .is("removed_at", null)
+        .order("created_at", { ascending: false })
+        .limit(40)
+    : { data: [] };
+  const recommended = (candidates ?? [])
+    .filter((row) => !joinedIds.includes(row.id) && (categories.has(row.category) || (row.tags ?? []).some((tag) => tags.has(tag))))
+    .slice(0, 8);
   const { data } = await supabase
     .from("profile_communities")
     .select("name, created_at")
@@ -417,6 +439,21 @@ async function CommunityList() {
           </li>
         ))}
       </ul>
+      {member ? (
+        <>
+          <h3>For you</h3>
+          <p className="form-note">Shown because it shares a category or a tag with a community you joined. This is not a score.</p>
+          {joinedIds.length === 0 ? <p>Join a community to see others with the same category or tag.</p> : null}
+          {joinedIds.length > 0 && recommended.length === 0 ? <p>No other open community shares a category or tag with one you joined.</p> : null}
+          <ul className="repo-list" role="list">
+            {recommended.map((group) => (
+              <li key={group.slug}>
+                <Link href={`/communities/${group.slug}`}>{group.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       <h3>Names typed on profiles</h3>
       <p className="form-note">These are words a builder typed. They are not communities.</p>
       {names.length === 0 ? <p>No communities listed yet.</p> : null}
