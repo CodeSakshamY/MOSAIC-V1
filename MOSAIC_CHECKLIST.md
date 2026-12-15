@@ -262,12 +262,12 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [ ] Community contribution recognition
 - [x] Helpful answer recognition
 - [x] Open-source contribution links
-- [ ] Peer endorsements for specific skills
-- [ ] Builder badges with transparent criteria
+- [x] Peer endorsements for specific skills
+- [x] Builder badges with transparent criteria
 - [x] Research and competition achievements as their own records
 - [x] Project lineage and remix attribution beyond the parent link
 - [ ] Community reputation
-- [ ] Quality-based recognition
+- [x] Quality-based recognition
 
 ## 15. AI-powered features
 
@@ -295,7 +295,7 @@ Not started. Future phase.
 - [x] Delete account
 - [x] Session management
 - [x] Theme preferences
-- [ ] Language preferences
+- [x] Language preferences
 
 ## 17. Admin and moderation dashboard
 
@@ -314,7 +314,7 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [ ] Optimised media delivery
 - [x] Responsive web application
 - [x] Mobile navigation
-- [ ] PWA support
+- [x] PWA support
 - [x] Search indexing
 - [ ] Background jobs
 - [ ] Email delivery beyond local development mail

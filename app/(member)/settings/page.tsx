@@ -9,7 +9,7 @@ import { ThemePicker } from "@/components/settings/ThemePicker";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { changePassword, signOutOtherSessions } from "@/lib/auth/actions";
-import { saveCommentsOpen, saveHiddenProjectType, saveNotifyFollows, saveProfileVisibility } from "@/lib/profile/actions";
+import { saveCommentsOpen, saveHiddenProjectType, saveLanguage, saveNotifyFollows, saveProfileVisibility } from "@/lib/profile/actions";
 import { createClient } from "@/lib/supabase/server";
 import { projectCategories } from "@/lib/projects/slug";
 import { themeFromId } from "@/lib/theme/themes";
@@ -26,6 +26,12 @@ export default async function SettingsPage({
   searchParams: Promise<{ sessions?: string }>;
 }) {
   const saved = (await cookies()).get("mosaic-theme")?.value;
+  const locale = (await cookies()).get("mosaic-locale")?.value === "hi" ? "hi" : "en";
+  const today = new Date().toLocaleDateString(locale === "hi" ? "hi-IN" : "en-IN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const theme = themeFromId(saved);
   const member = await getMember();
   const params = await searchParams;
@@ -37,6 +43,21 @@ export default async function SettingsPage({
   return (
     <SectionPage title="Settings" lede="The colour scheme stays on this device. Blocked accounts and hidden posts are listed below.">
       <ThemePicker current={theme.id} />
+      {member ? (
+        <form className="settings-block" action={saveLanguage}>
+          <h2 id="language-heading">Language</h2>
+          <label htmlFor="settings-language">Language for dates</label>
+          <select id="settings-language" name="language" className="field-select" defaultValue={locale}>
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+          </select>
+          <p className="form-note">The rest of the interface stays in English.</p>
+          <p id="settings-today">{today}</p>
+          <button className="text-button" type="submit">
+            Save language
+          </button>
+        </form>
+      ) : null}
       {member ? <BlockedAccounts userId={member.id} /> : null}
       {member ? <MutedAccounts userId={member.id} /> : null}
       {member ? (

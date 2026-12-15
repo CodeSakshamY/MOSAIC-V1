@@ -2,7 +2,7 @@ import { Children, type ReactNode } from "react";
 import Link from "next/link";
 import { FollowButton } from "@/components/profile/FollowButton";
 import { ReportForm, type reportedState } from "@/components/safety/ReportForm";
-import { removeProfileItem, featureProject, saveProfileVisibility } from "@/lib/profile/actions";
+import { removeProfileItem, featureProject, saveProfileVisibility, toggleSkillEndorsement } from "@/lib/profile/actions";
 import {
   AchievementForm,
   AwardForm,
@@ -168,6 +168,16 @@ export async function ProfessionalProfile({
       ? await supabase.from("profile_interests").select("interest_id").eq("profile_id", viewer.id)
       : { data: [] };
   const viewerInterestIds = new Set((viewerInterestRows ?? []).map((row) => row.interest_id));
+  const { data: endorsementRows } = await supabase
+    .from("skill_endorsements")
+    .select("skill_id, endorser_id")
+    .eq("profile_id", profileId);
+  const endorsementCounts = new Map<string, number>();
+  const endorsedByViewer = new Set<string>();
+  for (const row of endorsementRows ?? []) {
+    endorsementCounts.set(row.skill_id, (endorsementCounts.get(row.skill_id) ?? 0) + 1);
+    if (viewer && row.endorser_id === viewer.id) endorsedByViewer.add(row.skill_id);
+  }
   const projectIds = (memberResult.data ?? []).map((row) => row.project_id);
   const targetIds = (mergedResult.data ?? []).map((row) => row.target_project_id);
   const [skillRows, interestRows, interestCatalog, contributed, targets, savedProjects, followerCount, followingCount, followerRows, followingRows, mine] =
@@ -264,6 +274,23 @@ export async function ProfessionalProfile({
     .sort((left, right) => (right.profile_featured_at ?? "").localeCompare(left.profile_featured_at ?? ""));
   const completed = owned.filter((project) => project.status === "completed");
   const current = owned.filter((project) => project.status !== "completed");
+  const { count: helpfulCount } = await supabase
+    .from("comments")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", profileId)
+    .not("helpful_at", "is", null)
+    .is("removed_at", null);
+  const badges = [
+    owned.some((project) => project.visibility === "public")
+      ? { name: "Published a project", rule: "Shown because this person has a public project." }
+      : null,
+    (buildLogResult.data ?? []).length > 0
+      ? { name: "Wrote a build log", rule: "Shown because this person wrote a build log." }
+      : null,
+    (helpfulCount ?? 0) > 0
+      ? { name: "Helpful comment", rule: "Shown because a post author marked one of this person's comments helpful." }
+      : null,
+  ].flatMap((badge) => (badge ? [badge] : []));
   const profileParts = [
     { label: "Username", done: Boolean(profile.username) },
     { label: "Name", done: profile.display_name.trim().length > 0 },
@@ -450,13 +477,50 @@ export async function ProfessionalProfile({
         </section>
       ) : null}
 
+      <section className="profile-section" aria-labelledby="badges-heading">
+        <h2 id="badges-heading">Badges</h2>
+        <p className="form-note">A badge is shown only when its condition is true. There is no score.</p>
+        {badges.length === 0 ? <p>No badges yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {badges.map((badge) => (
+            <li key={badge.name} className="repo-row">
+              <strong>{badge.name}</strong>
+              <p>{badge.rule}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="profile-section" aria-labelledby="recognition-heading">
+        <h2 id="recognition-heading">Recognition</h2>
+        <p>Helpful comments: {helpfulCount ?? 0}</p>
+        <p className="form-note">This counts comments a post author marked helpful. It is not a score.</p>
+      </section>
+
       {(skillRows.data ?? []).length > 0 ? (
         <section className="profile-section" aria-labelledby="skills-heading">
           <h2 id="skills-heading">Skills</h2>
           <ul className="skill-row" role="list">
-            {(skillRows.data ?? []).map((skill) => (
-              <li key={skill.id}>{skill.name}</li>
-            ))}
+            {(skillRows.data ?? []).map((skill) => {
+              const count = endorsementCounts.get(skill.id) ?? 0;
+              const mine = viewer ? endorsedByViewer.has(skill.id) : false;
+              return (
+                <li key={skill.id}>
+                  {skill.name}
+                  {count > 0 ? <span>{count === 1 ? "1 endorsement" : `${count} endorsements`}</span> : null}
+                  {viewer && viewer.id !== profileId ? (
+                    <form action={toggleSkillEndorsement}>
+                      <input type="hidden" name="profileId" value={profileId} />
+                      <input type="hidden" name="skillId" value={skill.id} />
+                      <input type="hidden" name="username" value={profile.username ?? ""} />
+                      <button className="text-button" type="submit" aria-pressed={mine}>
+                        {mine ? "Endorsed" : "Endorse"}
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}

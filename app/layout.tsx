@@ -47,10 +47,11 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const saved = (await cookies()).get("mosaic-theme")?.value;
   const theme = themeFromId(saved);
+  const locale = (await cookies()).get("mosaic-locale")?.value === "hi" ? "hi" : "en";
 
   return (
     <html
-      lang="en"
+      lang={locale}
       data-theme={theme.id}
       className={`${theme.mode === "dark" ? "dark " : ""}${outfit.variable} ${fraunces.variable} ${jetbrains.variable} h-full antialiased`}
       style={{ colorScheme: theme.mode }}

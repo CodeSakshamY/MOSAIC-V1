@@ -955,6 +955,18 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"skill_endorsements": {
+                  Row: {
+                    "created_at": string,"endorser_id": string,"profile_id": string,"skill_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"endorser_id": string,"profile_id": string,"skill_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"endorser_id"?: string,"profile_id"?: string,"skill_id"?: string
+                  }
+                  Relationships: []
                 },"mutes": {
                   Row: {
                     "created_at": string,"muted_id": string,"profile_id": string
@@ -1305,6 +1317,12 @@ isOneToOne: false
                            },
 "mark_comment_helpful":
 { Args: { "target": string }; Returns: undefined
+                           },
+"toggle_skill_endorsement":
+{ Args: { "target": string; "skill": string }; Returns: undefined
+                           },
+"save_locale":
+{ Args: { "choice": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number

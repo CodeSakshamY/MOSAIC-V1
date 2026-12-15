@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { getMember, memberGate } from "@/lib/auth/session";
 import { photoLimits, storeUserFile } from "@/lib/media/store";
 import {
@@ -501,4 +502,38 @@ export async function updateProfile(_state: { error?: string } | null, formData:
     if (passwordError) return { error: "The profile was saved, but the password was not changed." };
   }
   redirect("/profile");
+}
+
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function toggleSkillEndorsement(formData: FormData) {
+  const profileId = String(formData.get("profileId") ?? "");
+  const skillId = String(formData.get("skillId") ?? "");
+  const username = String(formData.get("username") ?? "");
+  if (!idPattern.test(profileId) || !idPattern.test(skillId) || !/^[a-z0-9_]{3,30}$/.test(username)) return;
+  const back = `/people/${username}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("toggle_skill_endorsement", { target: profileId, skill: skillId });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}
+
+export async function saveLanguage(formData: FormData) {
+  const member = await getMember();
+  if (!member) redirect("/profile?next=/settings");
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const choice = String(formData.get("language") ?? "");
+  if (choice !== "en" && choice !== "hi") return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_locale", { choice });
+  if (error) return;
+  const store = await cookies();
+  store.set("mosaic-locale", choice, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  redirect("/settings");
 }
