@@ -41,7 +41,7 @@ export function CommunityForm() {
         <Label htmlFor="community-year">Year</Label>
         <Input id="community-year" name="year" inputMode="numeric" maxLength={4} />
       </div>
-      <p className="form-note">List a group you have taken part in. MOSAIC groups are not open yet.</p>
+      <p className="form-note">List a group you have taken part in. This is a name you type. Open communities are listed on Discover.</p>
       <ErrorLine error={state?.error} />
       <SubmitButton>Add community</SubmitButton>
     </form>
