@@ -961,6 +961,12 @@ isOneToOne: false
                   Insert: { "community_id": string,"created_at"?: string,"profile_id": string }
                   Update: { "community_id"?: string,"created_at"?: string,"profile_id"?: string }
                   Relationships: []
+                },"scoped_messages": {
+                  Row: { "attachment_url": string | null,"author_id": string,"body": string,"context": string,"created_at": string,"id": string,"link": string | null,"target_id": string }
+                  ComputedFields: never
+                  Insert: { "attachment_url"?: string | null,"author_id": string,"body": string,"context": string,"created_at"?: string,"id"?: string,"link"?: string | null,"target_id": string }
+                  Update: { "attachment_url"?: string | null,"author_id"?: string,"body"?: string,"context"?: string,"created_at"?: string,"id"?: string,"link"?: string | null,"target_id"?: string }
+                  Relationships: []
                 },"community_announcements": {
                   Row: { "body": string,"community_id": string,"created_at": string,"id": string,"title": string }
                   ComputedFields: never
@@ -1440,6 +1446,9 @@ isOneToOne: false
                            },
 "invite_to_community":
 { Args: { "community": string; "username": string }; Returns: undefined
+                           },
+"post_scoped_message":
+{ Args: { "kind": string; "target": string; "body": string; "link"?: string; "attachment"?: string }; Returns: undefined
                            },
 "toggle_community_follow":
 { Args: { "community": string }; Returns: undefined

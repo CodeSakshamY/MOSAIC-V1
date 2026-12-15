@@ -4,6 +4,7 @@ import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsF
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
+import { ScopedMessages } from "@/components/messages/ScopedMessages";
 import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, createCommunityEvent, inviteToCommunity, joinCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, toggleCommunityFollow, voteCommunityPoll } from "@/lib/communities/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -236,6 +237,7 @@ export default async function CommunityPage({
           </form>
         ) : null}
       </section>
+      <ScopedMessages context="community" targetId={data.id} slug={slug} canWrite={Boolean(membership)} />
       <section aria-labelledby="community-announcements-heading">
         <h2 id="community-announcements-heading">Announcements</h2>
         {(announcements ?? []).length === 0 ? <p>No announcements yet.</p> : null}

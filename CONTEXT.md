@@ -5,7 +5,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 ## Git
 
 - Feature branch: `cursor/auth-onboarding-public-browse`. It stays ahead of its own remote. Do not push that branch unless asked.
-- `origin/main` includes open communities through roles on a profile. Discover suggests other communities that share a category or tag with one the builder joined. The owner can create a workshop on the community page. An announcement notifies members, and an invitation notifies the person named. A profile counts community posts and links, and lists owner or moderator roles. There is still no chat and no direct messages. They are merged to `main` with this update.
+- `origin/main` includes messages on a collaboration request, a public project, a community, and a project team. A message can include an https link and a photo. Search returns only messages the reader can already see. There is still no private one-to-one inbox. They are merged to `main` with this update.
 - Do not push unless asked. Do not force-push `main`. Do not change git config.
 - Leave `test-results/` and `.env.local` untracked.
 - Check `git log origin/main -1` before assuming a later local commit is on main.
@@ -24,10 +24,10 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 ## Rules that are easy to break
 
 - Accounts are 13+. Age is a band: `13_15`, `16_17`, `18_24`, `25_34`, `35_plus`. No date of birth, phone, exact address, or live location.
-- No direct messages. Open communities exist. `profile_communities` is still a list of names a person typed, separate from those communities.
+- No private inbox between two people. A message belongs to a collaboration request, a project, a community, or a project team. `profile_communities` is still a list of names a person typed, separate from open communities.
 - Do not invent deadlines, trending scores, photos of real people, or recommended groups.
 - RLS stays on. Server auth uses `getClaims()`, not `getSession()`. Call `await connection()` before creating a Supabase client. `getMember` already does that. Do not wrap signed-in data in `"use cache"`. Pages that redirect export `instant = false`.
-- Do not edit an applied migration. The next file is `115_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 113, last file `114_community_notices.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
+- Do not edit an applied migration. The next file is `118_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 116, last file `117_message_extras.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
 - Types in `types/database.ts` are hand-patched. An insert the client cannot see because of RLS often still succeeds and then fails on `RETURNING`. Update only the columns you mean to change, or do the write in a security-definer function. That is why `staff_remove_report` exists.
 - `is_trusted_writer` is true for the local postgres role or while `app.system_write` / `app.anonymizing` is set. Do not treat `current_user` alone as staff inside a definer function.
 - Demo rows stay hidden unless `app.allow_demo` is set. The app does not set it. `ALLOW_DEMO_CONTENT` must stay off in any hosted environment.
@@ -70,7 +70,7 @@ Run that through `docker exec supabase_db_cursor_saksham psql -U postgres -d pos
 
 ## Product facts the README used to get wrong
 
-- Opportunities, events, open communities, and a staff report queue exist. Direct messages do not. Names typed on a profile are not communities.
+- Opportunities, events, open communities, and a staff report queue exist. There is no private one-to-one inbox. Names typed on a profile are not communities.
 - Mentions (`@username` in a comment) notify that person.
 - Home trending is the public projects whose updates were reacted to most recently, up to eight. It is not a score.
 - A report alone does not hide a post from other people. Staff removal does.
@@ -78,16 +78,17 @@ Run that through `docker exec supabase_db_cursor_saksham psql -U postgres -d pos
 
 ## Left unfinished on purpose
 
-An onboarded builder can create a community, edit its name, description, and cover, and set it public, private, or restricted. It has a category and tags. The page can hold a post, a question, a discussion comment, a public project, an event the owner creates there, an announcement, a two-choice poll, and a link a member shares. The owner can pin a post, name a moderator, write guidelines, accept a join request, and invite a person. An announcement notifies members. Discover lists public communities and suggests others with the same category or tag. A public community can be joined. Following it does not make you a member. A profile counts community posts and links, and lists owner or moderator roles. There is no score. There is no chat and no direct messages.
+There is no private one-to-one inbox. Messages belong to a collaboration request, a project, a community, or a project team. A message can include an https link and a photo. `/messages` searches only the messages the reader can already see.
 
 These were left unfinished on purpose:
 
+- Basic one-to-one messaging. Do not add a private inbox unless the user asks.
 - Two-factor sign-in. Do not add a half-finished factor that can lock people out.
 - Google sign-in. The button stays off until a real OAuth client exists.
-- Direct messages, collaboration chats, and group conversations. Do not start them unless the user asks.
 - Background jobs, production email, and the monitoring bundle. Do not tick a line unless every part is real.
+- The bundled AI line. Do not tick it unless recommendations, matching, natural-language search, writing help, summaries, eligibility checks, and moderation signals are all real.
 
-The community checklist is complete. The next open product lines are outside communities.
+The next open messaging line is mute, block, report, message requests, spam protection, and privacy settings. Do not tick that line unless every part works for these conversations.
 
 ## Useful files
 

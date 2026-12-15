@@ -690,6 +690,9 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `112_community_join.sql` | A builder can join a public community, or follow it without becoming a member. |
 | `113_community_event.sql` | The owner can create a workshop on the community page. |
 | `114_community_notices.sql` | An announcement notifies members, and an invitation notifies the person named. |
+| `115_scoped_messages.sql` | A message can sit on a collaboration request, a project, a community, or a project team. |
+| `116_scoped_message_read.sql` | Reading a project message does not require access to collaboration requests. |
+| `117_message_extras.sql` | A message can include an https link and a stored photo. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
