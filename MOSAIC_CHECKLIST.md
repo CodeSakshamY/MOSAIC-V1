@@ -228,7 +228,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Online and offline events
 - [x] Registration links, save, calendar, reminders
 - [ ] Create community events
-- [ ] Event discussion threads
+- [x] Event discussion threads
 - [x] Event announcements
 - [ ] Post-event summaries and project showcases
 

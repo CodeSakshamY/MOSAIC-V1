@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { opportunityCategoryLabel } from "@/lib/opportunities/categories";
-import { setOpportunityProgress, toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
+import { addEventComment, setOpportunityProgress, toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
 import { reportOpportunity } from "@/lib/safety/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -38,9 +38,11 @@ export default async function OpportunityDetailPage({
     .maybeSingle();
   if (!data) notFound();
   const signedIn = Boolean(member?.onboardingComplete && !member.suspended && !member.deletedAt);
+  const event = data.category === "workshop" || data.category === "maker_event";
   const { data: saved } = member && signedIn
     ? await supabase.from("opportunity_saves").select("opportunity_id, progress").eq("opportunity_id", data.id).eq("profile_id", member.id).maybeSingle()
     : { data: null };
+  const comments = event ? await eventComments(supabase, data.id) : [];
 
   return (
     <SectionPage editorial title={data.title} lede={`${opportunityCategoryLabel(data.category)} · ${data.organizer}`}>
@@ -92,6 +94,31 @@ export default async function OpportunityDetailPage({
           </button>
         </form>
       ) : null}
+      {event ? (
+        <section aria-labelledby="event-discussion-heading">
+          <h2 id="event-discussion-heading">Discussion</h2>
+          {comments.length === 0 ? <p>No comments yet.</p> : null}
+          <ul className="repo-list" role="list">
+            {comments.map((comment) => (
+              <li key={comment.id} className="repo-row">
+                <strong>{comment.author}</strong>
+                <p>{comment.content}</p>
+              </li>
+            ))}
+          </ul>
+          {signedIn ? (
+            <form className="form-stack" action={addEventComment}>
+              <input type="hidden" name="opportunityId" value={data.id} />
+              <input type="hidden" name="slug" value={slug} />
+              <label htmlFor="event-comment">Comment</label>
+              <textarea id="event-comment" name="content" required maxLength={2000} rows={3} className="repo-search-input" />
+              <button className="text-button" type="submit">
+                Post comment
+              </button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
       {member && member.id !== data.created_by && !member.deletedAt ? (
         <form className="form-stack" action={reportOpportunity}>
           <input type="hidden" name="opportunityId" value={data.id} />
@@ -110,4 +137,33 @@ export default async function OpportunityDetailPage({
       ) : null}
     </SectionPage>
   );
+}
+
+async function eventComments(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  opportunityId: string,
+) {
+  const { data: post } = await supabase
+    .from("posts")
+    .select("id")
+    .eq("opportunity_id", opportunityId)
+    .is("removed_at", null)
+    .maybeSingle();
+  if (!post) return [];
+  const { data: rows } = await supabase
+    .from("comments")
+    .select("id, content, author_id")
+    .eq("post_id", post.id)
+    .is("removed_at", null)
+    .order("created_at", { ascending: true });
+  const ids = [...new Set((rows ?? []).map((row) => row.author_id))];
+  const { data: people } = ids.length
+    ? await supabase.from("profiles").select("id, display_name, username").in("id", ids)
+    : { data: [] };
+  const names = new Map((people ?? []).map((person) => [person.id, person.display_name || person.username]));
+  return (rows ?? []).map((row) => ({
+    id: row.id,
+    content: row.content,
+    author: names.get(row.author_id) ?? "A builder",
+  }));
 }
