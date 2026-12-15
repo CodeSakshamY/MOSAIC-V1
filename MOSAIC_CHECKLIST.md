@@ -215,7 +215,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 - [x] Collaboration-request conversations
 - [x] Project-specific discussions as messages
-- [ ] Community discussions as messages
+- [x] Community discussions as messages
 - [x] Notifications for replies and mentions
 - [ ] Basic one-to-one messaging
 - [ ] Group conversations for project teams
