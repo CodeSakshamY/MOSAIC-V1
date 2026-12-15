@@ -189,8 +189,8 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Application deadlines that are never invented
 - [x] Opportunity details and official application links
 - [x] Save opportunities
-- [ ] Deadline reminders
-- [ ] Mark as applied, shortlisted or completed
+- [x] Deadline reminders
+- [x] Mark as applied, shortlisted or completed
 - [ ] Community-submitted opportunities
 - [x] Report outdated or misleading listings
 - [x] Opportunity verification and moderation
@@ -224,12 +224,12 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 ## 11. Events and calendar
 
-- [ ] Discover upcoming events, hackathons, workshops, meetups and presentations
-- [ ] Online and offline events
+- [x] Discover upcoming events, hackathons, workshops, meetups and presentations
+- [x] Online and offline events
 - [ ] Registration links, save, calendar, reminders
 - [ ] Create community events
 - [ ] Event discussion threads
-- [ ] Event announcements
+- [x] Event announcements
 - [ ] Post-event summaries and project showcases
 
 ## 12. Notifications

@@ -5,7 +5,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 ## Git
 
 - Feature branch: `cursor/auth-onboarding-public-browse`. It stays ahead of its own remote. Do not push that branch unless asked.
-- `origin/main` includes the Discover section menu, this file, the README corrections, `deploy.md`, the moderation queue, and the phone menu (`2bc8299`, merged as `baac31d`). The settings spacing change is committed with this handoff update and merged to `main` in the same push.
+- `origin/main` includes the Discover section menu, this file, the README corrections, `deploy.md`, the moderation queue, the phone menu, and the settings spacing. The next five checklist commits (upcoming events, in-person events, event announcements, listing progress, and deadline reminders) are merged to `main` with this update.
 - Do not push unless asked. Do not force-push `main`. Do not change git config.
 - Leave `test-results/` and `.env.local` untracked.
 - Check `git log origin/main -1` before assuming a later local commit is on main.
@@ -27,7 +27,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 - No direct messages and no MOSAIC group product. `profile_communities` is a list of names a person typed.
 - Do not invent deadlines, trending scores, photos of real people, or recommended groups.
 - RLS stays on. Server auth uses `getClaims()`, not `getSession()`. Call `await connection()` before creating a Supabase client. `getMember` already does that. Do not wrap signed-in data in `"use cache"`. Pages that redirect export `instant = false`.
-- Do not edit an applied migration. The next file is `092_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 90, last file `091_staff_remove_report.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
+- Do not edit an applied migration. The next file is `095_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 93, last file `094_deadline_reminders.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
 - Types in `types/database.ts` are hand-patched. An insert the client cannot see because of RLS often still succeeds and then fails on `RETURNING`. Update only the columns you mean to change, or do the write in a security-definer function. That is why `staff_remove_report` exists.
 - `is_trusted_writer` is true for the local postgres role or while `app.system_write` / `app.anonymizing` is set. Do not treat `current_user` alone as staff inside a definer function.
 - Demo rows stay hidden unless `app.allow_demo` is set. The app does not set it. `ALLOW_DEMO_CONTENT` must stay off in any hosted environment.
@@ -78,12 +78,11 @@ Run that through `docker exec supabase_db_cursor_saksham psql -U postgres -d pos
 
 ## Left unfinished on purpose
 
-The last "next 10 launch items" stopped after the moderation queue. These were the remaining candidates and are not done:
+Discover Upcoming lists workshops, meetups, hackathons, and conferences with a date today or later, earliest first. An event is Online only when that box is checked, and In person otherwise. A saved listing can be marked saved, applied, shortlisted, or completed by that person. Opening Notifications writes one reminder when a saved deadline is today or within seven days. A later, missing, or past deadline does not, and the same reminder is not written twice. There is no email reminder.
 
-- Discover upcoming events as a date-based list that also includes future hackathons (`MOSAIC_CHECKLIST.md` around the events section).
-- The checklist lines for online/offline events and event announcements. The forms already store `is_online` and a registration https link. Those lines were not re-tested in that pass.
-- Mark an opportunity as applied, shortlisted, or completed.
-- Deadline reminders.
+These were left unfinished on purpose:
+
+- The events checklist bundle for calendar export and event reminders. Registration links and saving a listing already work.
 - Two-factor sign-in. Do not add a half-finished factor that can lock people out.
 - Google sign-in. The button stays off until a real OAuth client exists.
 

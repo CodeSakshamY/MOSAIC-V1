@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { opportunityCategoryLabel } from "@/lib/opportunities/categories";
-import { toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
+import { setOpportunityProgress, toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
 import { reportOpportunity } from "@/lib/safety/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -39,7 +39,7 @@ export default async function OpportunityDetailPage({
   if (!data) notFound();
   const signedIn = Boolean(member?.onboardingComplete && !member.suspended && !member.deletedAt);
   const { data: saved } = member && signedIn
-    ? await supabase.from("opportunity_saves").select("opportunity_id").eq("opportunity_id", data.id).eq("profile_id", member.id).maybeSingle()
+    ? await supabase.from("opportunity_saves").select("opportunity_id, progress").eq("opportunity_id", data.id).eq("profile_id", member.id).maybeSingle()
     : { data: null };
 
   return (
@@ -57,6 +57,23 @@ export default async function OpportunityDetailPage({
           <input type="hidden" name="opportunityId" value={data.id} />
           <button className="text-button" type="submit">
             Withdraw listing
+          </button>
+        </form>
+      ) : null}
+      {signedIn ? (
+        <form className="form-stack" action={setOpportunityProgress}>
+          <h2 id="progress-heading">Your progress</h2>
+          <label htmlFor="opportunity-progress">Where you are with this listing</label>
+          <input type="hidden" name="opportunityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <select id="opportunity-progress" name="progress" className="field-select" defaultValue={saved?.progress ?? "saved"}>
+            <option value="saved">Saved</option>
+            <option value="applied">Applied</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="completed">Completed</option>
+          </select>
+          <button className="text-button" type="submit">
+            Save progress
           </button>
         </form>
       ) : null}

@@ -14,7 +14,7 @@ export default async function NotificationsPage() {
   return (
     <SectionPage
       title="Notifications"
-      lede="Follows, comments, replies, and project updates are listed here."
+      lede="Follows, comments, replies, project updates, and deadline reminders are listed here. A reminder appears for a saved listing whose deadline is today or within seven days."
     >
       {member ? <NotificationInbox userId={member.id} /> : null}
     </SectionPage>

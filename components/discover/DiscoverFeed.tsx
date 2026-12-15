@@ -18,6 +18,7 @@ import { emptyActivity, loadActivity } from "@/lib/feed/activity";
 import { hiddenPostIds } from "@/lib/safety/hidden";
 import { ageGroups } from "@/lib/profile/age-groups";
 import { collaborationPreferences } from "@/lib/profile/collaboration";
+import { opportunityCategoryLabel } from "@/lib/opportunities/categories";
 import { projectCategories, projectStatuses, type ProjectCategory } from "@/lib/projects/slug";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,6 +33,7 @@ const views = [
   { id: "communities", label: "Communities" },
   { id: "opportunities", label: "Opportunities" },
   { id: "events", label: "Events" },
+  { id: "upcoming", label: "Upcoming" },
   { id: "competitions", label: "Competitions" },
   { id: "hackathons", label: "Hackathons" },
   { id: "opensource", label: "Open source" },
@@ -96,6 +98,7 @@ export async function DiscoverFeed({ view, filters }: { view: View; filters: Dis
       {view === "communities" ? <CommunityList /> : null}
       {view === "opportunities" ? <OpportunityList /> : null}
       {view === "events" ? <EventList /> : null}
+      {view === "upcoming" ? <UpcomingList /> : null}
       {view === "competitions" ? <CompetitionList /> : null}
       {view === "hackathons" ? <HackathonList /> : null}
       {view === "opensource" ? <OpenSourceList /> : null}
@@ -452,6 +455,57 @@ async function EventList() {
               <a href={item.official_url}>Registration link</a>
             </p>
             <p className="form-note">{item.start_date ? `Date ${item.start_date.slice(0, 10)}` : "No date was provided."}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function UpcomingList() {
+  const today = new Date().toISOString().slice(0, 10);
+  const supabase = await createClient();
+  const upcoming = () =>
+    supabase
+      .from("opportunities")
+      .select("id, title, official_url, start_date, deadline, is_online, category")
+      .eq("is_published", true)
+      .is("removed_at", null);
+  const [{ data: meetings }, { data: programmes }] = await Promise.all([
+    upcoming()
+      .in("category", ["workshop", "maker_event"])
+      .gte("start_date", `${today}T00:00:00.000Z`)
+      .order("start_date", { ascending: true })
+      .limit(30),
+    upcoming()
+      .in("category", ["hackathon", "conference"])
+      .or(`start_date.gte."${today}T00:00:00.000Z",deadline.gte."${today}T00:00:00.000Z"`)
+      .limit(30),
+  ]);
+  const rows = [...(meetings ?? []), ...(programmes ?? [])]
+    .map((item) => {
+      const when = (item.start_date ?? item.deadline)?.slice(0, 10) ?? "";
+      return { ...item, when };
+    })
+    .filter((item) => item.when >= today)
+    .sort((a, b) => a.when.localeCompare(b.when) || a.title.localeCompare(b.title))
+    .slice(0, 30);
+  return (
+    <section aria-labelledby="discover-upcoming-heading">
+      <h2 id="discover-upcoming-heading">Upcoming</h2>
+      <p className="form-note">Workshops, meetups, hackathons, and conferences with a date today or later. Earliest first. A listing with no date stays off this list.</p>
+      {rows.length === 0 ? <p>No upcoming dated events.</p> : null}
+      <ul className="repo-list" role="list">
+        {rows.map((item) => (
+          <li key={item.id} className="repo-row">
+            <div className="repo-title">
+              <strong>{item.title}</strong>
+              <span className="repo-visibility">{opportunityCategoryLabel(item.category)} · {item.is_online ? "Online" : "In person"}</span>
+            </div>
+            <p>
+              <a href={item.official_url}>Official link</a>
+            </p>
+            <p className="form-note">Date {item.when}</p>
           </li>
         ))}
       </ul>
