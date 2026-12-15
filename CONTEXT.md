@@ -5,7 +5,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 ## Git
 
 - Feature branch: `cursor/auth-onboarding-public-browse`. It stays ahead of its own remote. Do not push that branch unless asked.
-- `origin/main` includes the work through recent searches. The next five (search filters, relevance order, close spellings, related catalogue names, and a public credit list) are merged to `main` with this update.
+- `origin/main` includes the work through the public credit list. The next five (verified achievements, helpful comments, open-source profile links, lineage, and research and competition records) are merged to `main` with this update.
 - Do not push unless asked. Do not force-push `main`. Do not change git config.
 - Leave `test-results/` and `.env.local` untracked.
 - Check `git log origin/main -1` before assuming a later local commit is on main.
@@ -27,7 +27,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 - No direct messages and no MOSAIC group product. `profile_communities` is a list of names a person typed.
 - Do not invent deadlines, trending scores, photos of real people, or recommended groups.
 - RLS stays on. Server auth uses `getClaims()`, not `getSession()`. Call `await connection()` before creating a Supabase client. `getMember` already does that. Do not wrap signed-in data in `"use cache"`. Pages that redirect export `instant = false`.
-- Do not edit an applied migration. The next file is `099_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 97, last file `098_similar_projects.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
+- Do not edit an applied migration. The next file is `101_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 99, last file `100_helpful_comments.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
 - Types in `types/database.ts` are hand-patched. An insert the client cannot see because of RLS often still succeeds and then fails on `RETURNING`. Update only the columns you mean to change, or do the write in a security-definer function. That is why `staff_remove_report` exists.
 - `is_trusted_writer` is true for the local postgres role or while `app.system_write` / `app.anonymizing` is set. Do not treat `current_user` alone as staff inside a definer function.
 - Demo rows stay hidden unless `app.allow_demo` is set. The app does not set it. `ALLOW_DEMO_CONTENT` must stay off in any hosted environment.
@@ -78,7 +78,7 @@ Run that through `docker exec supabase_db_cursor_saksham psql -U postgres -d pos
 
 ## Left unfinished on purpose
 
-Discover search can keep one result group. An exact name is listed before a partial name. A close spelling can still find a public project. Related names are skill and interest names that begin with the search. Project credits are a public list, one line each.
+A trusted writer can mark an achievement verified. The author cannot. The post author can mark someone else's comment helpful. A public GitHub link shows on that person's profile. Lineage lists the parent project and the fork, with the owner of each. Publications and competitions are their own records on the profile.
 
 These were left unfinished on purpose:
 

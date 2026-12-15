@@ -264,7 +264,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Open-source contribution links
 - [ ] Peer endorsements for specific skills
 - [ ] Builder badges with transparent criteria
-- [ ] Research and competition achievements as their own records
+- [x] Research and competition achievements as their own records
 - [x] Project lineage and remix attribution beyond the parent link
 - [ ] Community reputation
 - [ ] Quality-based recognition
