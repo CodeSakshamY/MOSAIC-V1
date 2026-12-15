@@ -524,7 +524,19 @@ async function ProjectView({
               </section>
               <section aria-labelledby="project-credits-heading">
                 <h2 id="project-credits-heading">Credits</h2>
-                {project.credits ? <p className="project-credits">{project.credits}</p> : <p className="form-note">No credits yet.</p>}
+                {project.credits ? (
+                  <ul className="project-credits" role="list">
+                    {project.credits
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter((line) => line.length > 0)
+                      .map((line, index) => (
+                        <li key={`${index}-${line}`}>{line}</li>
+                      ))}
+                  </ul>
+                ) : (
+                  <p className="form-note">No credits yet.</p>
+                )}
                 {isOwner ? <CreditsForm projectId={project.id} credits={project.credits} /> : null}
               </section>
               <UpdateHistory slug={project.slug} signedIn={Boolean(member)} updates={updates} />

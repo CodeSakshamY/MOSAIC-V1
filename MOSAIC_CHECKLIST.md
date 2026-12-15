@@ -249,15 +249,15 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Search people, projects, posts, communities, opportunities, events, skills and tags
 - [x] Search by discipline
 - [x] Recent and suggested searches
-- [ ] Search filters
-- [ ] Relevance ranking
-- [ ] Typo-tolerant search
-- [ ] Related search suggestions
+- [x] Search filters
+- [x] Relevance ranking
+- [x] Typo-tolerant search
+- [x] Related search suggestions
 
 ## 14. Reputation and contribution system
 
 - [x] Contribution history on a profile (projects contributed to, merged pull requests)
-- [ ] Project contributor credits as a public credit list
+- [x] Project contributor credits as a public credit list
 - [ ] Verified achievements
 - [ ] Community contribution recognition
 - [ ] Helpful answer recognition

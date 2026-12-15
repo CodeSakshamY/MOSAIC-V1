@@ -16,6 +16,7 @@ describe("readDiscoverFilters", () => {
         type: "Software",
         status: "prototype",
         sort: "popular",
+        kind: "projects",
         q: " Sensor% ",
       }),
     ).toEqual({
@@ -31,6 +32,7 @@ describe("readDiscoverFilters", () => {
       type: "Software",
       status: "prototype",
       sort: "popular",
+      kind: "projects",
     });
   });
 
@@ -48,6 +50,7 @@ describe("readDiscoverFilters", () => {
         type: "robotics",
         status: "famous",
         sort: "trending",
+        kind: "trending",
       }),
     ).toEqual({
       q: "",
@@ -62,6 +65,7 @@ describe("readDiscoverFilters", () => {
       type: null,
       status: null,
       sort: "latest",
+      kind: "",
     });
   });
 });
