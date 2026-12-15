@@ -31,7 +31,7 @@ export default async function OpportunityDetailPage({
   const supabase = await createClient();
   const { data } = await supabase
     .from("opportunities")
-    .select("id, title, organizer, official_url, deadline, description, category, eligibility, country, state, created_by, is_verified")
+    .select("id, title, organizer, official_url, deadline, start_date, description, category, eligibility, country, state, created_by, is_verified")
     .eq("slug", slug)
     .eq("is_published", true)
     .is("removed_at", null)
@@ -51,6 +51,12 @@ export default async function OpportunityDetailPage({
         <a href={data.official_url}>Official application link</a>
       </p>
       <p className="form-note">{data.deadline ? `Deadline ${data.deadline.slice(0, 10)}` : "No deadline was provided."}</p>
+      {data.start_date ? <p className="form-note">Date {data.start_date.slice(0, 10)}</p> : null}
+      {data.start_date || data.deadline ? (
+        <p>
+          <a href={`/opportunities/${slug}/calendar`}>Add to calendar</a>
+        </p>
+      ) : null}
       {data.is_verified ? <p>Checked</p> : null}
       {member && member.id === data.created_by ? (
         <form action={withdrawOpportunity}>
