@@ -87,7 +87,7 @@ export async function ProfessionalProfile({
       .order("created_at", { ascending: false }),
     supabase
       .from("projects")
-      .select("id, name, slug, description, tagline, subcategory, category, visibility, status, profile_featured_at, created_at")
+      .select("id, name, slug, description, tagline, subcategory, category, visibility, status, profile_featured_at, created_at, github_url")
       .eq("owner_id", profileId)
       .is("removed_at", null)
       .order("updated_at", { ascending: false }),
@@ -134,6 +134,11 @@ export async function ProfessionalProfile({
 
   const profile = profileResult.data;
   if (!profile?.username) return null;
+  const achievementIds = (achievementResult.data ?? []).map((item) => item.id);
+  const { data: verifiedIds } = achievementIds.length
+    ? await supabase.rpc("verified_achievements", { ids: achievementIds })
+    : { data: [] as string[] };
+  const verifiedAchievements = new Set(verifiedIds ?? []);
 
   const viewer = await getMember();
   const signedIn = Boolean(viewer && !memberGate(viewer));
@@ -695,6 +700,7 @@ export async function ProfessionalProfile({
           title: item.title ?? "Achievement",
           body: item.content,
           image: item.media_urls[0] ?? null,
+          verified: verifiedAchievements.has(item.id),
           kind: "achievement",
         }))}
       />
@@ -723,6 +729,11 @@ export async function ProfessionalProfile({
               </div>
               {project.tagline ? <p className="repo-meta">{project.tagline}</p> : null}
               <p>{project.description}</p>
+              {project.visibility === "public" && project.github_url ? (
+                <p>
+                  <a href={project.github_url}>Open source</a>
+                </p>
+              ) : null}
               {editable && project.visibility === "public" ? (
                 <form action={featureProject}>
                   <input type="hidden" name="projectId" value={project.id} />

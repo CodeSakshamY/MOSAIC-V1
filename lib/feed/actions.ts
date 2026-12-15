@@ -171,7 +171,20 @@ export async function addComment(formData: FormData) {
   if (error) {
     redirect(`/posts/${postId}${error.message.toLowerCase().includes("closed") ? "?comments=closed" : ""}`);
   }
-  refresh(postId);
+  revalidatePath(`/posts/${postId}`);
+  redirect(`/posts/${postId}`);
+}
+
+export async function markCommentHelpful(formData: FormData) {
+  const postId = String(formData.get("postId") ?? "");
+  const commentId = String(formData.get("commentId") ?? "");
+  if (!idPattern.test(postId) || !idPattern.test(commentId)) return;
+  await memberOrLogin(`/posts/${postId}`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("mark_comment_helpful", { target: commentId });
+  if (error) return;
+  revalidatePath(`/posts/${postId}`);
+  redirect(`/posts/${postId}`);
 }
 
 const feedPostTypes = ["idea", "help", "achievement", "project"] as const;

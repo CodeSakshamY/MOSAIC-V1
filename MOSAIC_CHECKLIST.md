@@ -258,14 +258,14 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 - [x] Contribution history on a profile (projects contributed to, merged pull requests)
 - [x] Project contributor credits as a public credit list
-- [ ] Verified achievements
+- [x] Verified achievements
 - [ ] Community contribution recognition
-- [ ] Helpful answer recognition
-- [ ] Open-source contribution links
+- [x] Helpful answer recognition
+- [x] Open-source contribution links
 - [ ] Peer endorsements for specific skills
 - [ ] Builder badges with transparent criteria
-- [ ] Research and competition achievements as their own records
-- [ ] Project lineage and remix attribution beyond the parent link
+- [x] Research and competition achievements as their own records
+- [x] Project lineage and remix attribution beyond the parent link
 - [ ] Community reputation
 - [ ] Quality-based recognition
 

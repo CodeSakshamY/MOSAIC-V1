@@ -8,6 +8,7 @@ import { FollowButton } from "@/components/profile/FollowButton";
 import { ProjectFollowButton } from "@/components/projects/ProjectFollowButton";
 import { HidePostButton } from "@/components/safety/HidePostButton";
 import { ReportForm, reportedState } from "@/components/safety/ReportForm";
+import { markCommentHelpful } from "@/lib/feed/actions";
 import { emptyActivity, loadActivity } from "@/lib/feed/activity";
 import { getMember } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +59,7 @@ async function PostPageContent({
       : Promise.resolve({ data: null }),
     supabase
       .from("comments")
-      .select("id, author_id, parent_comment_id, content, created_at")
+      .select("id, author_id, parent_comment_id, content, created_at, helpful_at")
       .eq("post_id", post.id)
       .is("removed_at", null)
       .order("created_at", { ascending: true }),
@@ -151,6 +152,16 @@ async function PostPageContent({
                     {person?.username ? <Link href={`/people/${person.username}`}>{person.display_name}</Link> : "Builder"}
                   </p>
                   <p>{comment.content}</p>
+                  {comment.helpful_at ? <p>Helpful</p> : null}
+                  {member && member.id === post.author_id && comment.author_id !== member.id && !comment.helpful_at ? (
+                    <form action={markCommentHelpful}>
+                      <input type="hidden" name="postId" value={post.id} />
+                      <input type="hidden" name="commentId" value={comment.id} />
+                      <button className="text-button" type="submit">
+                        Mark helpful
+                      </button>
+                    </form>
+                  ) : null}
                   {signedIn ? <CommentForm postId={post.id} parentId={comment.id} /> : null}
                   <ul className="repo-list" role="list">
                     {(replies.get(comment.id) ?? []).map((reply) => {
