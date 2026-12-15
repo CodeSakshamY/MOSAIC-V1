@@ -191,7 +191,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Save opportunities
 - [x] Deadline reminders
 - [x] Mark as applied, shortlisted or completed
-- [ ] Community-submitted opportunities
+- [x] Community-submitted opportunities
 - [x] Report outdated or misleading listings
 - [x] Opportunity verification and moderation
 
@@ -274,8 +274,8 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 Not started. Future phase.
 
 - [ ] Recommendations, matching, natural-language search, writing help, summaries, eligibility checks, moderation signals
-- [ ] Labels on AI-generated content
-- [ ] No fabricated opportunities, credentials, results or activity
+- [x] Labels on AI-generated content
+- [x] No fabricated opportunities, credentials, results or activity
 
 ## 16. User settings and personalisation
 
@@ -285,7 +285,7 @@ Not started. Future phase.
 - [x] Account settings page with real controls
 - [x] Email settings
 - [ ] Two-factor authentication
-- [ ] Connected accounts
+- [x] Connected accounts
 - [x] Privacy controls and profile visibility
 - [x] Follow and interaction controls
 - [x] Feed and interest preferences
@@ -311,7 +311,7 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [x] PostgreSQL
 - [x] Row Level Security
 - [x] Image and video storage for profile photos, banners and reels
-- [ ] Optimised media delivery
+- [x] Optimised media delivery
 - [x] Responsive web application
 - [x] Mobile navigation
 - [x] PWA support

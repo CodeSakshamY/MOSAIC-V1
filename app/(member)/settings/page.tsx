@@ -9,7 +9,7 @@ import { ThemePicker } from "@/components/settings/ThemePicker";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { changePassword, signOutOtherSessions } from "@/lib/auth/actions";
-import { saveCommentsOpen, saveHiddenProjectType, saveLanguage, saveNotifyFollows, saveProfileVisibility } from "@/lib/profile/actions";
+import { saveCommentsOpen, saveGithubAccount, saveHiddenProjectType, saveLanguage, saveNotifyFollows, saveProfileVisibility } from "@/lib/profile/actions";
 import { createClient } from "@/lib/supabase/server";
 import { projectCategories } from "@/lib/projects/slug";
 import { themeFromId } from "@/lib/theme/themes";
@@ -37,12 +37,28 @@ export default async function SettingsPage({
   const params = await searchParams;
   const supabase = await createClient();
   const { data: prefs } = member
-    ? await supabase.from("profiles").select("notify_follows, notify_comments, notify_reactions, visibility, comments_open, hidden_project_type").eq("id", member.id).maybeSingle()
+    ? await supabase.from("profiles").select("notify_follows, notify_comments, notify_reactions, visibility, comments_open, hidden_project_type, github_username").eq("id", member.id).maybeSingle()
     : { data: null };
 
   return (
     <SectionPage title="Settings" lede="The colour scheme stays on this device. Blocked accounts and hidden posts are listed below.">
       <ThemePicker current={theme.id} />
+      {member ? (
+        <form className="settings-block" action={saveGithubAccount}>
+          <h2 id="connected-heading">Connected accounts</h2>
+          <p className="form-note">This is a username you type. MOSAIC does not sign in with GitHub.</p>
+          <label htmlFor="settings-github">GitHub username</label>
+          <input id="settings-github" name="github" defaultValue={prefs?.github_username ?? ""} maxLength={39} autoComplete="off" className="repo-search-input" />
+          {prefs?.github_username ? (
+            <p>
+              <a href={`https://github.com/${prefs.github_username}`}>github.com/{prefs.github_username}</a>
+            </p>
+          ) : null}
+          <button className="text-button" type="submit">
+            Save GitHub username
+          </button>
+        </form>
+      ) : null}
       {member ? (
         <form className="settings-block" action={saveLanguage}>
           <h2 id="language-heading">Language</h2>

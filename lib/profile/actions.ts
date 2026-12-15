@@ -523,6 +523,19 @@ export async function toggleSkillEndorsement(formData: FormData) {
   redirect(back);
 }
 
+export async function saveGithubAccount(formData: FormData) {
+  const member = await getMember();
+  if (!member) redirect("/profile?next=/settings");
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const parsed = parseGithubUsername(String(formData.get("github") ?? ""));
+  if (!parsed.ok) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ github_username: parsed.github }).eq("id", member.id);
+  if (error) return;
+  redirect("/settings");
+}
+
 export async function saveLanguage(formData: FormData) {
   const member = await getMember();
   if (!member) redirect("/profile?next=/settings");

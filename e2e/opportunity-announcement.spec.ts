@@ -69,7 +69,7 @@ test("a builder can announce an opportunity without inventing a deadline", async
   await page.locator("#opportunity-category").selectOption("Grant");
   await page.locator("#opportunity-url").fill("https://example.com/apply");
   await page.locator("#opportunity-description").fill("Apply through the official page.");
-  await page.getByRole("button", { name: "Announce" }).click();
+  await page.getByRole("button", { name: "Announce", exact: true }).click();
   const row = page.locator(".repo-row", { hasText: title });
   await expect(row.getByRole("link", { name: "Official link" })).toHaveAttribute("href", "https://example.com/apply");
   await expect(row).toContainText("No deadline was provided.");

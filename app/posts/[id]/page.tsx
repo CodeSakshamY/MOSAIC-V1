@@ -46,7 +46,7 @@ async function PostPageContent({
   const supabase = await createClient();
   const { data: post } = await supabase
     .from("posts")
-    .select("id, title, content, type, author_id, project_id, created_at")
+    .select("id, title, content, type, author_id, project_id, created_at, ai_assisted")
     .eq("id", id)
     .is("removed_at", null)
     .maybeSingle();
@@ -124,6 +124,7 @@ async function PostPageContent({
         ) : null}
       </div>
       <h1>{post.title ?? "Post"}</h1>
+      {post.ai_assisted ? <p data-testid="ai-label">AI-assisted</p> : null}
       <p className="discover-copy">{post.content}</p>
       {member && post.author_id !== member.id ? (
         <div className="author-row">
