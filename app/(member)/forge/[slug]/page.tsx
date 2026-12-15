@@ -17,6 +17,7 @@ import { ProjectMedia } from "@/components/build/ProjectMedia";
 import { SkillsForm } from "@/components/build/SkillsForm";
 import { InviteForm } from "@/components/build/InviteForm";
 import { ProjectDiscussion } from "@/components/build/ProjectDiscussion";
+import { ScopedMessages } from "@/components/messages/ScopedMessages";
 import { ProjectCollaborationForm } from "@/components/build/ProjectCollaborationForm";
 import { GithubForm } from "@/components/build/GithubForm";
 import { TimeCommitmentForm } from "@/components/build/TimeCommitmentForm";
@@ -551,6 +552,7 @@ async function ProjectView({
               <ProjectLineage entries={lineage} />
               <ContributionHistory entries={contributions} />
               <ProjectDiscussion projectId={project.id} />
+              <ScopedMessages context="project" targetId={project.id} slug={project.slug} canWrite />
               <Collaboration
                 projectId={project.id}
                 slug={project.slug}
