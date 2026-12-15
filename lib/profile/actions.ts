@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { getMember, memberGate } from "@/lib/auth/session";
 import { photoLimits, storeUserFile } from "@/lib/media/store";
 import {
@@ -520,4 +521,19 @@ export async function toggleSkillEndorsement(formData: FormData) {
   if (error) return;
   revalidatePath(back);
   redirect(back);
+}
+
+export async function saveLanguage(formData: FormData) {
+  const member = await getMember();
+  if (!member) redirect("/profile?next=/settings");
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const choice = String(formData.get("language") ?? "");
+  if (choice !== "en" && choice !== "hi") return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_locale", { choice });
+  if (error) return;
+  const store = await cookies();
+  store.set("mosaic-locale", choice, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  redirect("/settings");
 }

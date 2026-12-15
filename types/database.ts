@@ -1309,6 +1309,9 @@ isOneToOne: false
 "toggle_skill_endorsement":
 { Args: { "target": string; "skill": string }; Returns: undefined
                            },
+"save_locale":
+{ Args: { "choice": string }; Returns: undefined
+                           },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
                            },

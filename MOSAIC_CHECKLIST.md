@@ -295,7 +295,7 @@ Not started. Future phase.
 - [x] Delete account
 - [x] Session management
 - [x] Theme preferences
-- [ ] Language preferences
+- [x] Language preferences
 
 ## 17. Admin and moderation dashboard
 

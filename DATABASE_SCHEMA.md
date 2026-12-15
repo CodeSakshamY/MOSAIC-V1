@@ -677,6 +677,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `099_achievement_checks.sql` | A trusted writer can mark an achievement verified. The author cannot. |
 | `100_helpful_comments.sql` | The post author can mark someone else's comment helpful. |
 | `101_skill_endorsements.sql` | Another person can endorse a skill already listed on a profile. |
+| `102_profile_locale.sql` | The account language is English or Hindi and is used for dates. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
