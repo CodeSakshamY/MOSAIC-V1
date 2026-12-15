@@ -193,14 +193,14 @@ isOneToOne: false
                   ]
                 },"communities": {
                   Row: {
-                    "avatar_url": string | null,"category": Database["public"]['Enums']["community_category"],"created_at": string,"created_by": string,"description": string,"id": string,"is_demo": boolean,"membership": string,"name": string,"removed_at": string | null,"slug": string,"tags": string[],"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
+                    "avatar_url": string | null,"category": Database["public"]['Enums']["community_category"],"created_at": string,"created_by": string,"description": string,"id": string,"is_demo": boolean,"guidelines": string | null,"membership": string,"name": string,"removed_at": string | null,"slug": string,"tags": string[],"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"category": Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by": string,"description": string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name": string,"removed_at"?: string | null,"slug": string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "avatar_url"?: string | null,"category": Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by": string,"description": string,"id"?: string,"is_demo"?: boolean,"guidelines"?: string | null,"membership"?: string,"name": string,"removed_at"?: string | null,"slug": string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "avatar_url"?: string | null,"category"?: Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"is_demo"?: boolean,"membership"?: string,"name"?: string,"removed_at"?: string | null,"slug"?: string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "avatar_url"?: string | null,"category"?: Database["public"]['Enums']["community_category"],"created_at"?: string,"created_by"?: string,"description"?: string,"id"?: string,"is_demo"?: boolean,"guidelines"?: string | null,"membership"?: string,"name"?: string,"removed_at"?: string | null,"slug"?: string,"tags"?: string[],"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {
@@ -239,14 +239,14 @@ isOneToOne: false
                   ]
                 },"community_posts": {
                   Row: {
-                    "community_id": string,"created_at": string,"post_id": string
+                    "community_id": string,"created_at": string,"pinned": boolean,"post_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "community_id": string,"created_at"?: string,"post_id": string
+                    "community_id": string,"created_at"?: string,"pinned"?: boolean,"post_id": string
                   }
                   Update: {
-                    "community_id"?: string,"created_at"?: string,"post_id"?: string
+                    "community_id"?: string,"created_at"?: string,"pinned"?: boolean,"post_id"?: string
                   }
                   Relationships: [
                     {
@@ -955,6 +955,54 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"community_follows": {
+                  Row: { "community_id": string,"created_at": string,"profile_id": string }
+                  ComputedFields: never
+                  Insert: { "community_id": string,"created_at"?: string,"profile_id": string }
+                  Update: { "community_id"?: string,"created_at"?: string,"profile_id"?: string }
+                  Relationships: []
+                },"community_announcements": {
+                  Row: { "body": string,"community_id": string,"created_at": string,"id": string,"title": string }
+                  ComputedFields: never
+                  Insert: { "body": string,"community_id": string,"created_at"?: string,"id"?: string,"title": string }
+                  Update: { "body"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"title"?: string }
+                  Relationships: []
+                },"community_polls": {
+                  Row: { "community_id": string,"created_at": string,"id": string,"option_a": string,"option_b": string,"question": string }
+                  ComputedFields: never
+                  Insert: { "community_id": string,"created_at"?: string,"id"?: string,"option_a": string,"option_b": string,"question": string }
+                  Update: { "community_id"?: string,"created_at"?: string,"id"?: string,"option_a"?: string,"option_b"?: string,"question"?: string }
+                  Relationships: []
+                },"community_poll_votes": {
+                  Row: { "choice": string,"created_at": string,"poll_id": string,"profile_id": string }
+                  ComputedFields: never
+                  Insert: { "choice": string,"created_at"?: string,"poll_id": string,"profile_id": string }
+                  Update: { "choice"?: string,"created_at"?: string,"poll_id"?: string,"profile_id"?: string }
+                  Relationships: []
+                },"community_requests": {
+                  Row: {
+                    "community_id": string,"created_at": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"created_at"?: string,"profile_id": string
+                  }
+                  Update: {
+                    "community_id"?: string,"created_at"?: string,"profile_id"?: string
+                  }
+                  Relationships: []
+                },"community_resources": {
+                  Row: {
+                    "community_id": string,"created_at": string,"created_by": string,"id": string,"title": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "community_id": string,"created_at"?: string,"created_by": string,"id"?: string,"title": string,"url": string
+                  }
+                  Update: {
+                    "community_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"title"?: string,"url"?: string
+                  }
+                  Relationships: []
                 },"community_events": {
                   Row: {
                     "community_id": string,"created_at": string,"opportunity_id": string
@@ -1348,6 +1396,15 @@ isOneToOne: false
 "save_locale":
 { Args: { "choice": string }; Returns: undefined
                            },
+"save_community_guidelines":
+{ Args: { "community": string; "body": string }; Returns: undefined
+                           },
+"request_to_join":
+{ Args: { "community": string }; Returns: undefined
+                           },
+"accept_community_request":
+{ Args: { "community": string; "person": string }; Returns: undefined
+                           },
 "add_community_post":
 { Args: { "community": string; "kind": string; "title": string; "body": string }; Returns: undefined
                            },
@@ -1356,6 +1413,30 @@ isOneToOne: false
                            },
 "link_community_event":
 { Args: { "community": string; "opportunity": string }; Returns: undefined
+                           },
+"pin_community_post":
+{ Args: { "community": string; "post": string }; Returns: undefined
+                           },
+"add_community_resource":
+{ Args: { "community": string; "label": string; "link": string }; Returns: undefined
+                           },
+"set_community_moderator":
+{ Args: { "community": string; "username": string }; Returns: undefined
+                           },
+"add_community_announcement":
+{ Args: { "community": string; "label": string; "body": string }; Returns: undefined
+                           },
+"add_community_poll":
+{ Args: { "community": string; "question": string; "option_a": string; "option_b": string }; Returns: undefined
+                           },
+"vote_community_poll":
+{ Args: { "poll": string; "choice": string }; Returns: undefined
+                           },
+"join_community":
+{ Args: { "community": string }; Returns: undefined
+                           },
+"toggle_community_follow":
+{ Args: { "community": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number

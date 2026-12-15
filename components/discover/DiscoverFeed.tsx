@@ -387,6 +387,13 @@ async function ExperimentList() {
 
 async function CommunityList() {
   const supabase = await createClient();
+  const { data: groups } = await supabase
+    .from("communities")
+    .select("name, slug")
+    .eq("visibility", "public")
+    .is("removed_at", null)
+    .order("created_at", { ascending: false })
+    .limit(20);
   const { data } = await supabase
     .from("profile_communities")
     .select("name, created_at")
@@ -400,7 +407,18 @@ async function CommunityList() {
   return (
     <section aria-labelledby="discover-communities-heading">
       <h2 id="discover-communities-heading">Communities</h2>
-      <p className="form-note">Names builders have typed on their profiles. MOSAIC groups are not open yet.</p>
+      <h3>Open communities</h3>
+      <p className="form-note">Groups on MOSAIC. Each name opens that community.</p>
+      {(groups ?? []).length === 0 ? <p>No open communities yet.</p> : null}
+      <ul className="repo-list" role="list">
+        {(groups ?? []).map((group) => (
+          <li key={group.slug}>
+            <Link href={`/communities/${group.slug}`}>{group.name}</Link>
+          </li>
+        ))}
+      </ul>
+      <h3>Names typed on profiles</h3>
+      <p className="form-note">These are words a builder typed. They are not communities.</p>
       {names.length === 0 ? <p>No communities listed yet.</p> : null}
       <ul className="skill-row" role="list">
         {names.map((name) => (
@@ -741,6 +759,9 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
     ? (await supabase.from("profile_communities").select("name").ilike("name", `%${term}%`).limit(8)).data ?? []
     : [];
   const communityNames = [...new Set((communities ?? []).map((row) => row.name))];
+  const openCommunities = term
+    ? (await supabase.from("communities").select("name, slug").eq("visibility", "public").is("removed_at", null).ilike("name", `%${term}%`).limit(8)).data ?? []
+    : [];
   const needle = term.toLowerCase();
   const [{ data: interestCatalogue }, { data: skillCatalogue }] = needle.length >= 3
     ? await Promise.all([
@@ -769,11 +790,11 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
     shown("opportunities", opportunities.length) +
     shown("events", events.length) +
     shown("skills", skills.length) +
-    (filters.kind ? 0 : communityNames.length);
+    (filters.kind ? 0 : communityNames.length + openCommunities.length);
   return (
     <section aria-labelledby="discover-search-heading">
       <h2 id="discover-search-heading">Search</h2>
-      <p className="form-note">People, projects, posts, opportunities, events, skills, and community names people have typed. MOSAIC groups are not open.</p>
+      <p className="form-note">People, projects, posts, opportunities, events, skills, names typed on profiles, and open communities.</p>
       {signedIn ? (
         <>
           <h3 id="recent-searches-heading">Recent</h3>
@@ -886,9 +907,21 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
+      {openCommunities.length && !filters.kind ? (
+        <>
+          <h3>Open communities</h3>
+          <ul className="repo-list" role="list">
+            {openCommunities.map((group) => (
+              <li key={group.slug} className="repo-row">
+                <Link href={`/communities/${group.slug}`}>{group.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       {communityNames.length && !filters.kind ? (
         <>
-          <h3>Communities</h3>
+          <h3>Names typed on profiles</h3>
           <ul className="repo-list" role="list">
             {communityNames.map((name) => (
               <li key={name} className="repo-row">

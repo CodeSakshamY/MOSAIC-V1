@@ -16,7 +16,7 @@ export async function RecommendedCommunities({ memberId }: { memberId: string })
   return (
     <section className="profile-section" aria-labelledby="listed-communities-heading">
       <h2 id="listed-communities-heading">Communities builders listed</h2>
-      <p className="form-note">Names other builders typed on their profiles. MOSAIC groups are not open yet.</p>
+      <p className="form-note">Names other builders typed on their profiles. Open communities are listed on Discover.</p>
       <ul className="skill-row" role="list">
         {shared.map((name) => (
           <li key={name}>{name}</li>

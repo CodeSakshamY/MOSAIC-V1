@@ -683,6 +683,11 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `105_community_tags.sql` | A community can keep up to eight short tags. |
 | `106_community_feed.sql` | A community can hold posts, questions, projects, and events. |
 | `107_community_post_type.sql` | A community post stores its kind as a post type. |
+| `108_community_directory.sql` | The owner can pin a post, add a resource link, and name a moderator. |
+| `109_community_requests.sql` | A restricted community takes a join request, and the owner can write guidelines. |
+| `110_community_announcements.sql` | A community can post an announcement, open a two-choice poll, and let a member share a link. |
+| `111_fix_community_moderator.sql` | Naming a moderator stores that person. |
+| `112_community_join.sql` | A builder can join a public community, or follow it without becoming a member. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
