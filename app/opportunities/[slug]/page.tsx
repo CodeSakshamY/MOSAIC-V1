@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { opportunityCategoryLabel } from "@/lib/opportunities/categories";
-import { addEventComment, setOpportunityProgress, toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
+import { addEventComment, setEventFollowup, setOpportunityProgress, toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
 import { reportOpportunity } from "@/lib/safety/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -31,7 +31,7 @@ export default async function OpportunityDetailPage({
   const supabase = await createClient();
   const { data } = await supabase
     .from("opportunities")
-    .select("id, title, organizer, official_url, deadline, start_date, description, category, eligibility, country, state, created_by, is_verified")
+    .select("id, title, organizer, official_url, deadline, start_date, description, category, eligibility, country, state, created_by, is_verified, summary, showcase_project_id")
     .eq("slug", slug)
     .eq("is_published", true)
     .is("removed_at", null)
@@ -43,6 +43,13 @@ export default async function OpportunityDetailPage({
     ? await supabase.from("opportunity_saves").select("opportunity_id, progress").eq("opportunity_id", data.id).eq("profile_id", member.id).maybeSingle()
     : { data: null };
   const comments = event ? await eventComments(supabase, data.id) : [];
+  const owner = Boolean(member && member.id === data.created_by);
+  const { data: showcase } = data.showcase_project_id
+    ? await supabase.from("projects").select("name, slug").eq("id", data.showcase_project_id).eq("visibility", "public").is("removed_at", null).maybeSingle()
+    : { data: null };
+  const { data: ownProjects } = member && member.id === data.created_by
+    ? await supabase.from("projects").select("id, name").eq("owner_id", member.id).eq("visibility", "public").is("removed_at", null).order("name")
+    : { data: [] };
 
   return (
     <SectionPage editorial title={data.title} lede={`${opportunityCategoryLabel(data.category)} · ${data.organizer}`}>
@@ -118,6 +125,38 @@ export default async function OpportunityDetailPage({
             </form>
           ) : null}
         </section>
+      ) : null}
+      {event && (data.summary || showcase) ? (
+        <section aria-labelledby="event-followup-heading">
+          <h2 id="event-followup-heading">After the event</h2>
+          {data.summary ? <p>{data.summary}</p> : null}
+          {showcase ? (
+            <p>
+              <a href={`/forge/${showcase.slug}`}>{showcase.name}</a>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+      {event && owner && member ? (
+        <form className="form-stack" action={setEventFollowup}>
+          <h2 id="event-followup-form-heading">Write what happened</h2>
+          <input type="hidden" name="opportunityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <label htmlFor="event-summary">Summary</label>
+          <textarea id="event-summary" name="summary" maxLength={2000} rows={3} defaultValue={data.summary ?? ""} className="repo-search-input" />
+          <label htmlFor="event-showcase">Project</label>
+          <select id="event-showcase" name="project" className="field-select" defaultValue={data.showcase_project_id ?? ""}>
+            <option value="">No project</option>
+            {(ownProjects ?? []).map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+          <button className="text-button" type="submit">
+            Save follow-up
+          </button>
+        </form>
       ) : null}
       {member && member.id !== data.created_by && !member.deletedAt ? (
         <form className="form-stack" action={reportOpportunity}>

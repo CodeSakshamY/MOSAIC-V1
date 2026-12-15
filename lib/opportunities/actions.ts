@@ -193,6 +193,29 @@ export async function addEventComment(formData: FormData) {
   redirect(back);
 }
 
+export async function setEventFollowup(formData: FormData) {
+  const opportunityId = String(formData.get("opportunityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const note = String(formData.get("summary") ?? "").trim().slice(0, 2000);
+  const project = String(formData.get("project") ?? "");
+  if (!idPattern.test(opportunityId) || !isProjectSlug(slug)) return;
+  if (project && !idPattern.test(project)) return;
+  const back = `/opportunities/${slug}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_event_followup", {
+    target: opportunityId,
+    note,
+    project: project || null,
+  });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}
+
 export async function withdrawOpportunity(formData: FormData) {
   const member = await getMember();
   if (!member) redirect("/profile?next=/opportunities");

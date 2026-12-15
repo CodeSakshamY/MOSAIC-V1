@@ -433,14 +433,14 @@ isOneToOne: false
                   ]
                 },"opportunities": {
                   Row: {
-                    "category": Database["public"]['Enums']["opportunity_category"],"country": string | null,"created_at": string,"created_by": string,"deadline": string | null,"description": string,"eligibility": string | null,"id": string,"image_url": string | null,"is_demo": boolean,"is_online": boolean,"is_published": boolean,"is_verified": boolean,"location": string | null,"max_age": number | null,"min_age": number | null,"official_url": string,"organizer": string,"prize": string | null,"removed_at": string | null,"slug": string,"start_date": string | null,"state": string | null,"team_size_max": number | null,"team_size_min": number | null,"title": string,"updated_at": string
+                    "category": Database["public"]['Enums']["opportunity_category"],"country": string | null,"created_at": string,"created_by": string,"deadline": string | null,"description": string,"eligibility": string | null,"id": string,"image_url": string | null,"is_demo": boolean,"is_online": boolean,"is_published": boolean,"is_verified": boolean,"location": string | null,"max_age": number | null,"min_age": number | null,"official_url": string,"organizer": string,"prize": string | null,"removed_at": string | null,"slug": string,"start_date": string | null,"state": string | null,"team_size_max": number | null,"showcase_project_id": string | null,"summary": string | null,"team_size_min": number | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": Database["public"]['Enums']["opportunity_category"],"country"?: string | null,"created_at"?: string,"created_by": string,"deadline"?: string | null,"description": string,"eligibility"?: string | null,"id"?: string,"image_url"?: string | null,"is_demo"?: boolean,"is_online"?: boolean,"is_published"?: boolean,"is_verified"?: boolean,"location"?: string | null,"max_age"?: number | null,"min_age"?: number | null,"official_url": string,"organizer": string,"prize"?: string | null,"removed_at"?: string | null,"slug": string,"start_date"?: string | null,"state"?: string | null,"team_size_max"?: number | null,"team_size_min"?: number | null,"title": string,"updated_at"?: string
+                    "category": Database["public"]['Enums']["opportunity_category"],"country"?: string | null,"created_at"?: string,"created_by": string,"deadline"?: string | null,"description": string,"eligibility"?: string | null,"id"?: string,"image_url"?: string | null,"is_demo"?: boolean,"is_online"?: boolean,"is_published"?: boolean,"is_verified"?: boolean,"location"?: string | null,"max_age"?: number | null,"min_age"?: number | null,"official_url": string,"organizer": string,"prize"?: string | null,"removed_at"?: string | null,"slug": string,"start_date"?: string | null,"state"?: string | null,"team_size_max"?: number | null,"showcase_project_id"?: string | null,"summary"?: string | null,"team_size_min"?: number | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "category"?: Database["public"]['Enums']["opportunity_category"],"country"?: string | null,"created_at"?: string,"created_by"?: string,"deadline"?: string | null,"description"?: string,"eligibility"?: string | null,"id"?: string,"image_url"?: string | null,"is_demo"?: boolean,"is_online"?: boolean,"is_published"?: boolean,"is_verified"?: boolean,"location"?: string | null,"max_age"?: number | null,"min_age"?: number | null,"official_url"?: string,"organizer"?: string,"prize"?: string | null,"removed_at"?: string | null,"slug"?: string,"start_date"?: string | null,"state"?: string | null,"team_size_max"?: number | null,"team_size_min"?: number | null,"title"?: string,"updated_at"?: string
+                    "category"?: Database["public"]['Enums']["opportunity_category"],"country"?: string | null,"created_at"?: string,"created_by"?: string,"deadline"?: string | null,"description"?: string,"eligibility"?: string | null,"id"?: string,"image_url"?: string | null,"is_demo"?: boolean,"is_online"?: boolean,"is_published"?: boolean,"is_verified"?: boolean,"location"?: string | null,"max_age"?: number | null,"min_age"?: number | null,"official_url"?: string,"organizer"?: string,"prize"?: string | null,"removed_at"?: string | null,"slug"?: string,"start_date"?: string | null,"state"?: string | null,"team_size_max"?: number | null,"showcase_project_id"?: string | null,"summary"?: string | null,"team_size_min"?: number | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1284,6 +1284,9 @@ isOneToOne: false
                            },
 "set_opportunity_progress":
 { Args: { "target": string; "choice": string }; Returns: undefined
+                           },
+"set_event_followup":
+{ Args: { "target": string; "note": string; "project": string | null }; Returns: undefined
                            },
 "record_deadline_reminders":
 { Args: Record<PropertyKey, never>; Returns: undefined
