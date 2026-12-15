@@ -502,3 +502,22 @@ export async function updateProfile(_state: { error?: string } | null, formData:
   }
   redirect("/profile");
 }
+
+const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function toggleSkillEndorsement(formData: FormData) {
+  const profileId = String(formData.get("profileId") ?? "");
+  const skillId = String(formData.get("skillId") ?? "");
+  const username = String(formData.get("username") ?? "");
+  if (!idPattern.test(profileId) || !idPattern.test(skillId) || !/^[a-z0-9_]{3,30}$/.test(username)) return;
+  const back = `/people/${username}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("toggle_skill_endorsement", { target: profileId, skill: skillId });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}

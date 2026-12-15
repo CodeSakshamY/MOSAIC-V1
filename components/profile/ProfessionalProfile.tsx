@@ -2,7 +2,7 @@ import { Children, type ReactNode } from "react";
 import Link from "next/link";
 import { FollowButton } from "@/components/profile/FollowButton";
 import { ReportForm, type reportedState } from "@/components/safety/ReportForm";
-import { removeProfileItem, featureProject, saveProfileVisibility } from "@/lib/profile/actions";
+import { removeProfileItem, featureProject, saveProfileVisibility, toggleSkillEndorsement } from "@/lib/profile/actions";
 import {
   AchievementForm,
   AwardForm,
@@ -168,6 +168,16 @@ export async function ProfessionalProfile({
       ? await supabase.from("profile_interests").select("interest_id").eq("profile_id", viewer.id)
       : { data: [] };
   const viewerInterestIds = new Set((viewerInterestRows ?? []).map((row) => row.interest_id));
+  const { data: endorsementRows } = await supabase
+    .from("skill_endorsements")
+    .select("skill_id, endorser_id")
+    .eq("profile_id", profileId);
+  const endorsementCounts = new Map<string, number>();
+  const endorsedByViewer = new Set<string>();
+  for (const row of endorsementRows ?? []) {
+    endorsementCounts.set(row.skill_id, (endorsementCounts.get(row.skill_id) ?? 0) + 1);
+    if (viewer && row.endorser_id === viewer.id) endorsedByViewer.add(row.skill_id);
+  }
   const projectIds = (memberResult.data ?? []).map((row) => row.project_id);
   const targetIds = (mergedResult.data ?? []).map((row) => row.target_project_id);
   const [skillRows, interestRows, interestCatalog, contributed, targets, savedProjects, followerCount, followingCount, followerRows, followingRows, mine] =
@@ -454,9 +464,26 @@ export async function ProfessionalProfile({
         <section className="profile-section" aria-labelledby="skills-heading">
           <h2 id="skills-heading">Skills</h2>
           <ul className="skill-row" role="list">
-            {(skillRows.data ?? []).map((skill) => (
-              <li key={skill.id}>{skill.name}</li>
-            ))}
+            {(skillRows.data ?? []).map((skill) => {
+              const count = endorsementCounts.get(skill.id) ?? 0;
+              const mine = viewer ? endorsedByViewer.has(skill.id) : false;
+              return (
+                <li key={skill.id}>
+                  {skill.name}
+                  {count > 0 ? <span>{count === 1 ? "1 endorsement" : `${count} endorsements`}</span> : null}
+                  {viewer && viewer.id !== profileId ? (
+                    <form action={toggleSkillEndorsement}>
+                      <input type="hidden" name="profileId" value={profileId} />
+                      <input type="hidden" name="skillId" value={skill.id} />
+                      <input type="hidden" name="username" value={profile.username} />
+                      <button className="text-button" type="submit" aria-pressed={mine}>
+                        {mine ? "Endorsed" : "Endorse"}
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}

@@ -1306,6 +1306,9 @@ isOneToOne: false
 "mark_comment_helpful":
 { Args: { "target": string }; Returns: undefined
                            },
+"toggle_skill_endorsement":
+{ Args: { "target": string; "skill": string }; Returns: undefined
+                           },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
                            },
