@@ -385,22 +385,24 @@ export default async function CommunityPage({
           </form>
         ) : null}
       </section>
+      {membership ? (
+        <form className="form-stack" action={addCommunityPost}>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <label htmlFor="community-post-kind">Kind</label>
+          <select id="community-post-kind" name="kind" className="field-select" defaultValue="idea">
+            <option value="idea">Post</option>
+            <option value="help">Question</option>
+          </select>
+          <label htmlFor="community-post-title">Title</label>
+          <input id="community-post-title" name="title" required minLength={3} maxLength={160} className="repo-search-input" />
+          <label htmlFor="community-post-body">Text</label>
+          <textarea id="community-post-body" name="body" required maxLength={8000} rows={3} className="repo-search-input" />
+          <button className="text-button" type="submit">Publish in the community</button>
+        </form>
+      ) : null}
       {owner ? (
         <>
-          <form className="form-stack" action={addCommunityPost}>
-            <input type="hidden" name="communityId" value={data.id} />
-            <input type="hidden" name="slug" value={slug} />
-            <label htmlFor="community-post-kind">Kind</label>
-            <select id="community-post-kind" name="kind" className="field-select" defaultValue="idea">
-              <option value="idea">Post</option>
-              <option value="help">Question</option>
-            </select>
-            <label htmlFor="community-post-title">Title</label>
-            <input id="community-post-title" name="title" required minLength={3} maxLength={160} className="repo-search-input" />
-            <label htmlFor="community-post-body">Text</label>
-            <textarea id="community-post-body" name="body" required maxLength={8000} rows={3} className="repo-search-input" />
-            <button className="text-button" type="submit">Publish in the community</button>
-          </form>
           <form className="form-stack" action={linkCommunityProject}>
             <input type="hidden" name="communityId" value={data.id} />
             <input type="hidden" name="slug" value={slug} />
