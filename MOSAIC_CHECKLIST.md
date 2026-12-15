@@ -311,7 +311,7 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [x] PostgreSQL
 - [x] Row Level Security
 - [x] Image and video storage for profile photos, banners and reels
-- [ ] Optimised media delivery
+- [x] Optimised media delivery
 - [x] Responsive web application
 - [x] Mobile navigation
 - [x] PWA support
