@@ -250,7 +250,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Search by discipline
 - [x] Recent and suggested searches
 - [x] Search filters
-- [ ] Relevance ranking
+- [x] Relevance ranking
 - [ ] Typo-tolerant search
 - [ ] Related search suggestions
 

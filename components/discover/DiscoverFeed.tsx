@@ -14,6 +14,7 @@ import { isVideoUrl } from "@/lib/auth/images";
 import { lookingForOptions } from "@/lib/auth/looking-for";
 import { getMember } from "@/lib/auth/session";
 import { type DiscoverFilters, interestCategories, peopleFilterActive, readDiscoverFilters } from "@/lib/discover/filters";
+import { relevanceRank } from "@/lib/discover/rank";
 import { emptyActivity, loadActivity } from "@/lib/feed/activity";
 import { hiddenPostIds } from "@/lib/safety/hidden";
 import { ageGroups } from "@/lib/profile/age-groups";
@@ -735,6 +736,12 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
     ? (await supabase.from("profile_communities").select("name").ilike("name", `%${term}%`).limit(8)).data ?? []
     : [];
   const communityNames = [...new Set((communities ?? []).map((row) => row.name))];
+  const rankedPeople = relevanceRank(people, term, (item) => item.display_name ?? "");
+  const rankedProjects = relevanceRank(matchedProjects, term, (item) => item.name);
+  const rankedPosts = relevanceRank(posts, term, (item) => item.title ?? "");
+  const rankedOpportunities = relevanceRank(opportunities, term, (item) => item.title);
+  const rankedEvents = relevanceRank(events, term, (item) => item.title);
+  const rankedSkills = relevanceRank(skills, term, (item) => item.name);
   const shown = (kind: string, count: number) => (!filters.kind || filters.kind === kind ? count : 0);
   const total =
     shown("people", people.length) +
@@ -777,7 +784,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
         <>
           <h3>People</h3>
           <ul className="repo-list" role="list">
-            {people.flatMap((person) =>
+            {rankedPeople.flatMap((person) =>
               person.username ? (
                 <li key={person.id} className="repo-row">
                   <Link href={`/people/${person.username}`}>{person.display_name}</Link>
@@ -791,7 +798,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
         <>
           <h3>Projects</h3>
           <ul className="repo-list" role="list">
-            {matchedProjects.map((project) => (
+            {rankedProjects.map((project) => (
               <li key={project.id} className="repo-row">
                 <Link href={`/forge/${project.slug}`}>{project.name}</Link>
               </li>
@@ -803,7 +810,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
         <>
           <h3>Posts</h3>
           <ul className="repo-list" role="list">
-            {posts.map((post) => (
+            {rankedPosts.map((post) => (
               <li key={post.id} className="repo-row">
                 <Link href={`/posts/${post.id}`}>{post.title}</Link>
               </li>
@@ -815,7 +822,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
         <>
           <h3>Opportunities</h3>
           <ul className="repo-list" role="list">
-            {opportunities.map((item) => (
+            {rankedOpportunities.map((item) => (
               <li key={item.id} className="repo-row">
                 <Link href={`/opportunities/${item.slug}`}>{item.title}</Link>
               </li>
@@ -827,7 +834,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
         <>
           <h3>Events</h3>
           <ul className="repo-list" role="list">
-            {events.map((item) => (
+            {rankedEvents.map((item) => (
               <li key={item.id} className="repo-row">
                 <Link href={`/opportunities/${item.slug}`}>{item.title}</Link>
               </li>
@@ -839,7 +846,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
         <>
           <h3>Skills</h3>
           <ul className="repo-list" role="list">
-            {skills.map((skill) => (
+            {rankedSkills.map((skill) => (
               <li key={skill.id} className="repo-row">
                 <Link href={`/discover?view=people&skill=${skill.slug}`}>{skill.name}</Link>
               </li>
