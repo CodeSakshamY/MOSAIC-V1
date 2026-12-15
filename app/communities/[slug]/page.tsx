@@ -1,0 +1,209 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsForm";
+import { SectionPage } from "@/components/shell/SectionPage";
+import { getMember } from "@/lib/auth/session";
+import { communityCategoryLabel } from "@/lib/communities/categories";
+import { addCommunityPost, commentOnCommunity, linkCommunityEvent, linkCommunityProject, saveCommunityMembership } from "@/lib/communities/actions";
+import { createClient } from "@/lib/supabase/server";
+
+export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Community",
+};
+
+export default async function CommunityPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ feed?: string }>;
+}) {
+  const { slug } = await params;
+  const feedError = (await searchParams).feed;
+  const member = await getMember();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("communities")
+    .select("id, name, description, category, created_by, avatar_url, membership, tags")
+    .eq("slug", slug)
+    .is("removed_at", null)
+    .maybeSingle();
+  if (!data) notFound();
+  const { data: membership } = member
+    ? await supabase
+        .from("community_members")
+        .select("role")
+        .eq("community_id", data.id)
+        .eq("profile_id", member.id)
+        .maybeSingle()
+    : { data: null };
+  const owner = membership?.role === "owner";
+  const { data: postLinks } = await supabase.from("community_posts").select("post_id").eq("community_id", data.id);
+  const postIds = (postLinks ?? []).map((row) => row.post_id);
+  const { data: feedPosts } = postIds.length
+    ? await supabase.from("posts").select("id, title, content, type").in("id", postIds).is("removed_at", null)
+    : { data: [] };
+  const { data: discussion } = postIds.length
+    ? await supabase.from("comments").select("id, post_id, content").in("post_id", postIds).is("removed_at", null)
+    : { data: [] };
+  const { data: projectLinks } = await supabase.from("community_projects").select("project_id").eq("community_id", data.id);
+  const projectIds = (projectLinks ?? []).map((row) => row.project_id);
+  const { data: linkedProjects } = projectIds.length
+    ? await supabase.from("projects").select("id, name, slug").in("id", projectIds)
+    : { data: [] };
+  const { data: eventLinks } = await supabase.from("community_events").select("opportunity_id").eq("community_id", data.id);
+  const eventIds = (eventLinks ?? []).map((row) => row.opportunity_id);
+  const { data: linkedEvents } = eventIds.length
+    ? await supabase.from("opportunities").select("id, title, slug").in("id", eventIds)
+    : { data: [] };
+  const { data: ownProjects } = owner && member
+    ? await supabase.from("projects").select("id, name").eq("owner_id", member.id).eq("visibility", "public").is("removed_at", null)
+    : { data: [] };
+  const { data: ownEvents } = owner && member
+    ? await supabase.from("opportunities").select("id, title").eq("created_by", member.id).in("category", ["workshop", "maker_event"]).eq("is_published", true).is("removed_at", null)
+    : { data: [] };
+  const posts = feedPosts ?? [];
+  const firstPost = posts[0];
+
+  return (
+    <SectionPage editorial title={data.name} lede={communityCategoryLabel(data.category)}>
+      {feedError ? <p className="form-error">The post was not published.</p> : null}
+      <p>{data.description}</p>
+      <p>{data.membership === "restricted" ? "Joining needs approval." : data.membership === "private" ? "Private" : "Public"}</p>
+      {data.tags.length > 0 ? (
+        <ul className="skill-row" role="list">
+          {data.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      ) : null}
+      {data.avatar_url ? <img src={data.avatar_url} alt="" className="record-photo" /> : null}
+      {membership?.role === "owner" ? <p>You are the owner.</p> : null}
+      {membership?.role === "owner" ? (
+        <CommunityDetailsForm communityId={data.id} slug={slug} name={data.name} description={data.description} tags={data.tags.join(", ")} />
+      ) : null}
+      {membership?.role === "owner" ? (
+        <form className="form-stack" action={saveCommunityMembership}>
+          <label htmlFor="community-membership">Membership</label>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <select id="community-membership" name="membership" className="field-select" defaultValue={data.membership}>
+            <option value="public">Public</option>
+            <option value="private">Private</option>
+            <option value="restricted">Restricted</option>
+          </select>
+          <button className="text-button" type="submit">
+            Save membership
+          </button>
+        </form>
+      ) : null}
+      <section aria-labelledby="community-feed-heading">
+        <h2 id="community-feed-heading">Feed</h2>
+        {posts.filter((post) => post.type === "idea").length === 0 ? <p>No posts yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {posts.filter((post) => post.type === "idea").map((post) => (
+            <li key={post.id} className="repo-row">
+              <strong>{post.title}</strong>
+              <p>{post.content}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="community-questions-heading">
+        <h2 id="community-questions-heading">Questions</h2>
+        {posts.filter((post) => post.type === "help").length === 0 ? <p>No questions yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {posts.filter((post) => post.type === "help").map((post) => (
+            <li key={post.id} className="repo-row">
+              <strong>{post.title}</strong>
+              <p>{post.content}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="community-discussion-heading">
+        <h2 id="community-discussion-heading">Discussion</h2>
+        {(discussion ?? []).length === 0 ? <p>No discussion yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {(discussion ?? []).map((comment) => (
+            <li key={comment.id}>{comment.content}</li>
+          ))}
+        </ul>
+        {member && firstPost ? (
+          <form className="form-stack" action={commentOnCommunity}>
+            <input type="hidden" name="communityId" value={data.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="postId" value={firstPost.id} />
+            <label htmlFor="community-comment">Comment</label>
+            <textarea id="community-comment" name="content" required maxLength={2000} rows={2} className="repo-search-input" />
+            <button className="text-button" type="submit">Add to discussion</button>
+          </form>
+        ) : null}
+      </section>
+      <section aria-labelledby="community-projects-heading">
+        <h2 id="community-projects-heading">Projects</h2>
+        {(linkedProjects ?? []).length === 0 ? <p>No projects yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {(linkedProjects ?? []).map((project) => (
+            <li key={project.id}>
+              <a href={`/forge/${project.slug}`}>{project.name}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="community-events-heading">
+        <h2 id="community-events-heading">Events</h2>
+        {(linkedEvents ?? []).length === 0 ? <p>No events yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {(linkedEvents ?? []).map((event) => (
+            <li key={event.id}>
+              <a href={`/opportunities/${event.slug}`}>{event.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {owner ? (
+        <>
+          <form className="form-stack" action={addCommunityPost}>
+            <input type="hidden" name="communityId" value={data.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor="community-post-kind">Kind</label>
+            <select id="community-post-kind" name="kind" className="field-select" defaultValue="idea">
+              <option value="idea">Post</option>
+              <option value="help">Question</option>
+            </select>
+            <label htmlFor="community-post-title">Title</label>
+            <input id="community-post-title" name="title" required minLength={3} maxLength={160} className="repo-search-input" />
+            <label htmlFor="community-post-body">Text</label>
+            <textarea id="community-post-body" name="body" required maxLength={8000} rows={3} className="repo-search-input" />
+            <button className="text-button" type="submit">Publish in the community</button>
+          </form>
+          <form className="form-stack" action={linkCommunityProject}>
+            <input type="hidden" name="communityId" value={data.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor="community-project">Project</label>
+            <select id="community-project" name="projectId" className="field-select">
+              {(ownProjects ?? []).map((project) => (
+                <option key={project.id} value={project.id}>{project.name}</option>
+              ))}
+            </select>
+            <button className="text-button" type="submit">Link project</button>
+          </form>
+          <form className="form-stack" action={linkCommunityEvent}>
+            <input type="hidden" name="communityId" value={data.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor="community-event">Event</label>
+            <select id="community-event" name="opportunityId" className="field-select">
+              {(ownEvents ?? []).map((event) => (
+                <option key={event.id} value={event.id}>{event.title}</option>
+              ))}
+            </select>
+            <button className="text-button" type="submit">Link event</button>
+          </form>
+        </>
+      ) : null}
+    </SectionPage>
+  );
+}

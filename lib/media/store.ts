@@ -14,7 +14,7 @@ export const photoLimits = {
   post: { maxBytes: 4_500_000, maxEdge: 1920 },
 } as const;
 
-type Bucket = "avatars" | "post-media" | "project-covers";
+type Bucket = "avatars" | "post-media" | "project-covers" | "community-images";
 
 export async function storeUserFile(
   supabase: SupabaseClient<Database>,
