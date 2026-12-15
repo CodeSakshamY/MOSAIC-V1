@@ -741,6 +741,20 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
     ? (await supabase.from("profile_communities").select("name").ilike("name", `%${term}%`).limit(8)).data ?? []
     : [];
   const communityNames = [...new Set((communities ?? []).map((row) => row.name))];
+  const needle = term.toLowerCase();
+  const [{ data: interestCatalogue }, { data: skillCatalogue }] = needle.length >= 3
+    ? await Promise.all([
+        supabase.from("interests").select("name").order("name"),
+        supabase.from("skills").select("name").order("name"),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const related = [...new Set([...(interestCatalogue ?? []), ...(skillCatalogue ?? [])].map((row) => row.name))]
+    .filter((name) => {
+      const value = name.toLowerCase();
+      return value !== needle && value.startsWith(needle);
+    })
+    .sort((left, right) => left.localeCompare(right))
+    .slice(0, 5);
   const rankedPeople = relevanceRank(people, term, (item) => item.display_name ?? "");
   const rankedProjects = relevanceRank(matchedProjects, term, (item) => item.name);
   const rankedPosts = relevanceRank(posts, term, (item) => item.title ?? "");
@@ -778,6 +792,19 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
             {suggested.map((item) => (
               <li key={item.name} className="repo-row">
                 <Link href={`/discover?view=everything&q=${encodeURIComponent(item.name)}`}>{item.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {related.length ? (
+        <>
+          <h3 id="related-searches-heading">Related</h3>
+          <p className="form-note">Skill and interest names that begin with this search.</p>
+          <ul className="repo-list" role="list">
+            {related.map((name) => (
+              <li key={name} className="repo-row">
+                <Link href={`/discover?view=everything&q=${encodeURIComponent(name)}`}>{name}</Link>
               </li>
             ))}
           </ul>
