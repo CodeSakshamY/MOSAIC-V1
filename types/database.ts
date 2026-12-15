@@ -161,14 +161,14 @@ isOneToOne: false
                   ]
                 },"comments": {
                   Row: {
-                    "author_id": string,"content": string,"created_at": string,"id": string,"parent_comment_id": string | null,"post_id": string,"removed_at": string | null,"updated_at": string
+                    "author_id": string,"content": string,"created_at": string,"helpful_at": string | null,"id": string,"parent_comment_id": string | null,"post_id": string,"removed_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"content": string,"created_at"?: string,"id"?: string,"parent_comment_id"?: string | null,"post_id": string,"removed_at"?: string | null,"updated_at"?: string
+                    "author_id": string,"content": string,"created_at"?: string,"helpful_at"?: string | null,"id"?: string,"parent_comment_id"?: string | null,"post_id": string,"removed_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "author_id"?: string,"content"?: string,"created_at"?: string,"id"?: string,"parent_comment_id"?: string | null,"post_id"?: string,"removed_at"?: string | null,"updated_at"?: string
+                    "author_id"?: string,"content"?: string,"created_at"?: string,"helpful_at"?: string | null,"id"?: string,"parent_comment_id"?: string | null,"post_id"?: string,"removed_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1302,6 +1302,9 @@ isOneToOne: false
                            },
 "verified_achievements":
 { Args: { "ids": string[] }; Returns: string[]
+                           },
+"mark_comment_helpful":
+{ Args: { "target": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number

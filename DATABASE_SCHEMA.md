@@ -675,6 +675,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `097_profile_searches.sql` | A signed-in person keeps their eight latest searches. |
 | `098_similar_projects.sql` | A close spelling can still find a public project. |
 | `099_achievement_checks.sql` | A trusted writer can mark an achievement verified. The author cannot. |
+| `100_helpful_comments.sql` | The post author can mark someone else's comment helpful. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
