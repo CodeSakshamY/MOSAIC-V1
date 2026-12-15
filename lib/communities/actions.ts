@@ -293,6 +293,26 @@ export async function voteCommunityPoll(formData: FormData) {
   redirect(back.path);
 }
 
+export async function joinCommunity(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("join_community", { community: back.id });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function toggleCommunityFollow(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("toggle_community_follow", { community: back.id });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
 async function communityBack(formData: FormData) {
   const id = String(formData.get("communityId") ?? "");
   const slug = String(formData.get("slug") ?? "");

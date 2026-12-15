@@ -4,7 +4,7 @@ import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsF
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
-import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, voteCommunityPoll } from "@/lib/communities/actions";
+import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, joinCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, toggleCommunityFollow, voteCommunityPoll } from "@/lib/communities/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -35,6 +35,14 @@ export default async function CommunityPage({
     ? await supabase
         .from("community_members")
         .select("role")
+        .eq("community_id", data.id)
+        .eq("profile_id", member.id)
+        .maybeSingle()
+    : { data: null };
+  const { data: follow } = member
+    ? await supabase
+        .from("community_follows")
+        .select("profile_id")
         .eq("community_id", data.id)
         .eq("profile_id", member.id)
         .maybeSingle()
@@ -109,6 +117,20 @@ export default async function CommunityPage({
       {data.avatar_url ? <img src={data.avatar_url} alt="" className="record-photo" /> : null}
       {membership?.role === "owner" ? <p>You are the owner.</p> : null}
       {membership?.role === "member" || membership?.role === "moderator" ? <p>You are a member.</p> : null}
+      {member && !membership && data.membership === "public" ? (
+        <form action={joinCommunity}>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <button className="text-button" type="submit">Join</button>
+        </form>
+      ) : null}
+      {member ? (
+        <form action={toggleCommunityFollow}>
+          <input type="hidden" name="communityId" value={data.id} />
+          <input type="hidden" name="slug" value={slug} />
+          <button className="text-button" type="submit" aria-pressed={Boolean(follow)}>{follow ? "Following" : "Follow"}</button>
+        </form>
+      ) : null}
       {member && !membership && data.membership === "restricted" ? (
         <form action={requestToJoin}>
           <input type="hidden" name="communityId" value={data.id} />

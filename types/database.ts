@@ -955,6 +955,12 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"community_follows": {
+                  Row: { "community_id": string,"created_at": string,"profile_id": string }
+                  ComputedFields: never
+                  Insert: { "community_id": string,"created_at"?: string,"profile_id": string }
+                  Update: { "community_id"?: string,"created_at"?: string,"profile_id"?: string }
+                  Relationships: []
                 },"community_announcements": {
                   Row: { "body": string,"community_id": string,"created_at": string,"id": string,"title": string }
                   ComputedFields: never
@@ -1425,6 +1431,12 @@ isOneToOne: false
                            },
 "vote_community_poll":
 { Args: { "poll": string; "choice": string }; Returns: undefined
+                           },
+"join_community":
+{ Args: { "community": string }; Returns: undefined
+                           },
+"toggle_community_follow":
+{ Args: { "community": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
