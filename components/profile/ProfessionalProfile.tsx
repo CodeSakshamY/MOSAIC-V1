@@ -491,6 +491,12 @@ export async function ProfessionalProfile({
         </ul>
       </section>
 
+      <section className="profile-section" aria-labelledby="recognition-heading">
+        <h2 id="recognition-heading">Recognition</h2>
+        <p>Helpful comments: {helpfulCount ?? 0}</p>
+        <p className="form-note">This counts comments a post author marked helpful. It is not a score.</p>
+      </section>
+
       {(skillRows.data ?? []).length > 0 ? (
         <section className="profile-section" aria-labelledby="skills-heading">
           <h2 id="skills-heading">Skills</h2>
