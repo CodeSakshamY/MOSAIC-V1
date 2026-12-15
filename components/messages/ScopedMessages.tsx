@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getMember } from "@/lib/auth/session";
 import { postScopedMessage } from "@/lib/messages/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,7 @@ export async function ScopedMessages({
   const member = await getMember();
   const { data } = await supabase
     .from("scoped_messages")
-    .select("id, body, author_id")
+    .select("id, body, author_id, link, attachment_url")
     .eq("context", context)
     .eq("target_id", targetId)
     .order("created_at");
@@ -35,11 +36,14 @@ export async function ScopedMessages({
     <section className="profile-section" aria-labelledby={heading.id}>
       <h2 id={heading.id}>{heading.title}</h2>
       <p className="form-note">{heading.note}</p>
+      <p><Link href="/messages">Search messages</Link></p>
       {(data ?? []).length === 0 ? <p>No messages yet.</p> : null}
       <ul className="repo-list" role="list">
         {(data ?? []).map((note) => (
           <li key={note.id}>
             <p>{note.body}</p>
+            {note.link ? <p><a href={note.link}>{note.link}</a></p> : null}
+            {note.attachment_url ? <img src={note.attachment_url} alt="" /> : null}
             <p className="repo-meta">{names.get(note.author_id) ?? "A builder"}</p>
           </li>
         ))}
@@ -51,6 +55,10 @@ export async function ScopedMessages({
           <input type="hidden" name="slug" value={slug} />
           <label htmlFor={heading.field}>{heading.label}</label>
           <textarea id={heading.field} name="body" required maxLength={2000} rows={2} className="repo-search-input" />
+          <label htmlFor={heading.linkField}>Link</label>
+          <input id={heading.linkField} name="link" type="url" placeholder="https://" className="repo-search-input" />
+          <label htmlFor={heading.fileField}>Photo</label>
+          <input id={heading.fileField} name="file" type="file" accept="image/jpeg,image/png,image/webp" />
           <button className="text-button" type="submit">{heading.button}</button>
         </form>
       ) : null}
@@ -66,6 +74,8 @@ function headingFor(context: ShownContext) {
         title: "Project messages",
         note: "Messages on this project. This is not a private inbox.",
         field: "project-message",
+        linkField: "project-message-link",
+        fileField: "project-message-file",
         label: "Project message",
         button: "Send project message",
       };
@@ -75,6 +85,8 @@ function headingFor(context: ShownContext) {
         title: "Community messages",
         note: "Messages in this community. This is not a private inbox.",
         field: "community-message",
+        linkField: "community-message-link",
+        fileField: "community-message-file",
         label: "Community message",
         button: "Send community message",
       };
@@ -84,6 +96,8 @@ function headingFor(context: ShownContext) {
         title: "Team messages",
         note: "Only the owner and active members can read this.",
         field: "team-message",
+        linkField: "team-message-link",
+        fileField: "team-message-file",
         label: "Team message",
         button: "Send team message",
       };

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMember, memberGate } from "@/lib/auth/session";
+import { parseWebsite } from "@/lib/auth/validation";
+import { photoLimits, storeUserFile } from "@/lib/media/store";
 import { isProjectSlug } from "@/lib/projects/slug";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +27,21 @@ export async function postScopedMessage(formData: FormData) {
   const gate = memberGate(member);
   if (gate) redirect(gate);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("post_scoped_message", { kind: contextValue, target, body });
+  const parsed = parseWebsite(String(formData.get("link") ?? ""));
+  if (!parsed.ok) return;
+  const stored = await storeUserFile(supabase, member.id, formData.get("file"), {
+    bucket: "post-media",
+    maxBytes: photoLimits.post.maxBytes,
+    maxEdge: photoLimits.post.maxEdge,
+  });
+  if (!stored.ok) return;
+  const { error } = await supabase.rpc("post_scoped_message", {
+    kind: contextValue,
+    target,
+    body,
+    link: parsed.website ?? "",
+    attachment: stored.url ?? "",
+  });
   if (error) return;
   revalidatePath(back);
   redirect(back);
