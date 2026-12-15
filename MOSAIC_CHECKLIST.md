@@ -266,7 +266,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Builder badges with transparent criteria
 - [x] Research and competition achievements as their own records
 - [x] Project lineage and remix attribution beyond the parent link
-- [ ] Community reputation
+- [x] Community reputation
 - [x] Quality-based recognition
 
 ## 15. AI-powered features
