@@ -651,6 +651,21 @@ async function TechnologyList() {
 async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
   const term = filters.q.replace(/[,.()]/g, "");
   const supabase = await createClient();
+  const member = await getMember();
+  const signedIn = Boolean(member && member.onboardingComplete && !member.suspended && !member.deletedAt);
+  if (signedIn && filters.q.trim()) {
+    await supabase.rpc("record_profile_search", { term: filters.q.trim().slice(0, 80) });
+  }
+  const { data: recentRows } = signedIn ? await supabase.rpc("recent_profile_searches") : { data: [] };
+  const recent = recentRows ?? [];
+  const { data: chosen } = signedIn && member
+    ? await supabase.from("profile_interests").select("interest_id").eq("profile_id", member.id).limit(8)
+    : { data: [] };
+  const interestIds = (chosen ?? []).map((row) => row.interest_id);
+  const { data: interestNames } = interestIds.length
+    ? await supabase.from("interests").select("name").in("id", interestIds).order("name")
+    : { data: [] };
+  const suggested = interestNames ?? [];
   const people = term
     ? (
         await supabase
@@ -714,6 +729,29 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
     <section aria-labelledby="discover-search-heading">
       <h2 id="discover-search-heading">Search</h2>
       <p className="form-note">People, projects, posts, opportunities, events, skills, and community names people have typed. MOSAIC groups are not open.</p>
+      {signedIn ? (
+        <>
+          <h3 id="recent-searches-heading">Recent</h3>
+          {recent.length === 0 ? <p>No recent searches.</p> : null}
+          <ul className="repo-list" role="list">
+            {recent.map((item) => (
+              <li key={item.query} className="repo-row">
+                <Link href={`/discover?view=everything&q=${encodeURIComponent(item.query)}`}>{item.query}</Link>
+              </li>
+            ))}
+          </ul>
+          <h3 id="suggested-searches-heading">Suggested</h3>
+          <p className="form-note">Taken from interests you chose.</p>
+          {suggested.length === 0 ? <p>No suggestions yet.</p> : null}
+          <ul className="repo-list" role="list">
+            {suggested.map((item) => (
+              <li key={item.name} className="repo-row">
+                <Link href={`/discover?view=everything&q=${encodeURIComponent(item.name)}`}>{item.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
       {!term ? <p>Type a search above.</p> : null}
       {term && total === 0 ? <p>Nothing matched.</p> : null}
       {people.length ? (

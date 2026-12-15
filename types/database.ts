@@ -1291,6 +1291,12 @@ isOneToOne: false
 "record_deadline_reminders":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"record_profile_search":
+{ Args: { "term": string }; Returns: undefined
+                           },
+"recent_profile_searches":
+{ Args: Record<PropertyKey, never>; Returns: { "query": string }[]
+                           },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number
                            },

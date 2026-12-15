@@ -672,6 +672,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `094_deadline_reminders.sql` | Opening notifications records a reminder for a saved deadline due within seven days. |
 | `095_event_reminders.sql` | The same opening records a reminder for a saved event dated within seven days. |
 | `096_event_followup.sql` | The announcer can write a post-event summary and link one public project. |
+| `097_profile_searches.sql` | A signed-in person keeps their eight latest searches. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
