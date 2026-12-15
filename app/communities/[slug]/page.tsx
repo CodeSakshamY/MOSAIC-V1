@@ -4,7 +4,7 @@ import { CommunityDetailsForm } from "@/components/communities/CommunityDetailsF
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { communityCategoryLabel } from "@/lib/communities/categories";
-import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, linkCommunityEvent, linkCommunityProject, pinCommunityPost, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator } from "@/lib/communities/actions";
+import { acceptCommunityRequest, addCommunityPost, addCommunityResource, commentOnCommunity, linkCommunityEvent, linkCommunityProject, openCommunityPoll, pinCommunityPost, publishAnnouncement, requestToJoin, saveCommunityGuidelines, saveCommunityMembership, setCommunityModerator, voteCommunityPoll } from "@/lib/communities/actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -80,6 +80,12 @@ export default async function CommunityPage({
   const requestIds = (requests ?? []).map((row) => row.profile_id);
   const { data: requestPeople } = requestIds.length
     ? await supabase.from("profile_directory").select("id, display_name, username").in("id", requestIds)
+    : { data: [] };
+  const { data: announcements } = await supabase.from("community_announcements").select("id, title, body").eq("community_id", data.id).order("created_at");
+  const { data: polls } = await supabase.from("community_polls").select("id, question, option_a, option_b").eq("community_id", data.id).order("created_at");
+  const pollIds = (polls ?? []).map((poll) => poll.id);
+  const { data: votes } = pollIds.length
+    ? await supabase.from("community_poll_votes").select("poll_id, choice").in("poll_id", pollIds)
     : { data: [] };
 
   return (
@@ -208,6 +214,67 @@ export default async function CommunityPage({
           </form>
         ) : null}
       </section>
+      <section aria-labelledby="community-announcements-heading">
+        <h2 id="community-announcements-heading">Announcements</h2>
+        {(announcements ?? []).length === 0 ? <p>No announcements yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {(announcements ?? []).map((item) => (
+            <li key={item.id}>
+              <strong>{item.title}</strong>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ul>
+        {owner ? (
+          <form className="form-stack" action={publishAnnouncement}>
+            <input type="hidden" name="communityId" value={data.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor="announcement-title">Announcement</label>
+            <input id="announcement-title" name="title" required maxLength={120} className="repo-search-input" />
+            <label htmlFor="announcement-body">Message</label>
+            <textarea id="announcement-body" name="body" required maxLength={2000} rows={2} className="repo-search-input" />
+            <button className="text-button" type="submit">Publish announcement</button>
+          </form>
+        ) : null}
+      </section>
+      <section aria-labelledby="community-polls-heading">
+        <h2 id="community-polls-heading">Polls</h2>
+        {(polls ?? []).length === 0 ? <p>No polls yet.</p> : null}
+        <ul className="repo-list" role="list">
+          {(polls ?? []).map((poll) => {
+            const pollVotes = (votes ?? []).filter((vote) => vote.poll_id === poll.id);
+            return (
+              <li key={poll.id}>
+                <strong>{poll.question}</strong>
+                <p>{poll.option_a}: {pollVotes.filter((vote) => vote.choice === "a").length}</p>
+                <p>{poll.option_b}: {pollVotes.filter((vote) => vote.choice === "b").length}</p>
+                {membership ? (
+                  <form action={voteCommunityPoll}>
+                    <input type="hidden" name="communityId" value={data.id} />
+                    <input type="hidden" name="slug" value={slug} />
+                    <input type="hidden" name="pollId" value={poll.id} />
+                    <button className="text-button" name="choice" value="a" type="submit">Vote {poll.option_a}</button>
+                    <button className="text-button" name="choice" value="b" type="submit">Vote {poll.option_b}</button>
+                  </form>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        {owner ? (
+          <form className="form-stack" action={openCommunityPoll}>
+            <input type="hidden" name="communityId" value={data.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor="poll-question">Poll</label>
+            <input id="poll-question" name="question" required maxLength={160} className="repo-search-input" />
+            <label htmlFor="poll-a">Option A</label>
+            <input id="poll-a" name="optionA" required maxLength={80} className="repo-search-input" />
+            <label htmlFor="poll-b">Option B</label>
+            <input id="poll-b" name="optionB" required maxLength={80} className="repo-search-input" />
+            <button className="text-button" type="submit">Open poll</button>
+          </form>
+        ) : null}
+      </section>
       <section aria-labelledby="community-resources-heading">
         <h2 id="community-resources-heading">Resources</h2>
         {(resources ?? []).length === 0 ? <p>No resources yet.</p> : null}
@@ -218,7 +285,7 @@ export default async function CommunityPage({
             </li>
           ))}
         </ul>
-        {owner ? (
+        {membership ? (
           <form className="form-stack" action={addCommunityResource}>
             <input type="hidden" name="communityId" value={data.id} />
             <input type="hidden" name="slug" value={slug} />

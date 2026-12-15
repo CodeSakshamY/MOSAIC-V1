@@ -87,7 +87,7 @@ test("the owner can pin a post, add a resource, and name a moderator", async ({ 
   await expect(owner.locator("#community-resources-heading").locator("xpath=..").getByRole("link", { name: "Notes" })).toHaveAttribute("href", "https://example.com/notes");
   await owner.locator("#moderator-username").fill(guestName);
   await owner.getByRole("button", { name: "Make moderator" }).click();
-  await expect(owner.locator("#community-members-heading").locator("xpath=..")).toContainText("Moderator");
+  await expect(owner.locator("#community-members-heading").locator("xpath=..").getByRole("list")).toContainText("Moderator");
   await ownerContext.close();
   await guestContext.close();
 });

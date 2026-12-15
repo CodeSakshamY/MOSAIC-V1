@@ -955,6 +955,24 @@ isOneToOne: false
                     "collection_id"?: string,"created_at"?: string,"project_id"?: string
                   }
                   Relationships: []
+                },"community_announcements": {
+                  Row: { "body": string,"community_id": string,"created_at": string,"id": string,"title": string }
+                  ComputedFields: never
+                  Insert: { "body": string,"community_id": string,"created_at"?: string,"id"?: string,"title": string }
+                  Update: { "body"?: string,"community_id"?: string,"created_at"?: string,"id"?: string,"title"?: string }
+                  Relationships: []
+                },"community_polls": {
+                  Row: { "community_id": string,"created_at": string,"id": string,"option_a": string,"option_b": string,"question": string }
+                  ComputedFields: never
+                  Insert: { "community_id": string,"created_at"?: string,"id"?: string,"option_a": string,"option_b": string,"question": string }
+                  Update: { "community_id"?: string,"created_at"?: string,"id"?: string,"option_a"?: string,"option_b"?: string,"question"?: string }
+                  Relationships: []
+                },"community_poll_votes": {
+                  Row: { "choice": string,"created_at": string,"poll_id": string,"profile_id": string }
+                  ComputedFields: never
+                  Insert: { "choice": string,"created_at"?: string,"poll_id": string,"profile_id": string }
+                  Update: { "choice"?: string,"created_at"?: string,"poll_id"?: string,"profile_id"?: string }
+                  Relationships: []
                 },"community_requests": {
                   Row: {
                     "community_id": string,"created_at": string,"profile_id": string
@@ -1398,6 +1416,15 @@ isOneToOne: false
                            },
 "set_community_moderator":
 { Args: { "community": string; "username": string }; Returns: undefined
+                           },
+"add_community_announcement":
+{ Args: { "community": string; "label": string; "body": string }; Returns: undefined
+                           },
+"add_community_poll":
+{ Args: { "community": string; "question": string; "option_a": string; "option_b": string }; Returns: undefined
+                           },
+"vote_community_poll":
+{ Args: { "poll": string; "choice": string }; Returns: undefined
                            },
 "owner_project_save_count":
 { Args: { "target": string }; Returns: number

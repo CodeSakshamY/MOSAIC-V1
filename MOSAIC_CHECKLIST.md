@@ -204,7 +204,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Community feed, discussions, questions, projects, events
 - [x] Pinned posts, resources, member directory, moderators
 - [x] Membership requests and community guidelines
-- [ ] Announcements, polls and resource sharing
+- [x] Announcements, polls and resource sharing
 - [ ] Community discovery
 - [ ] Follow or join communities
 - [ ] Community-specific recommendations

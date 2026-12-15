@@ -251,6 +251,48 @@ export async function acceptCommunityRequest(formData: FormData) {
   redirect(back.path);
 }
 
+export async function publishAnnouncement(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_community_announcement", {
+    community: back.id,
+    label: String(formData.get("title") ?? ""),
+    body: String(formData.get("body") ?? ""),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function openCommunityPoll(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("add_community_poll", {
+    community: back.id,
+    question: String(formData.get("question") ?? ""),
+    option_a: String(formData.get("optionA") ?? ""),
+    option_b: String(formData.get("optionB") ?? ""),
+  });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
+export async function voteCommunityPoll(formData: FormData) {
+  const back = await communityBack(formData);
+  if (!back) return;
+  const choice = String(formData.get("choice") ?? "");
+  const poll = String(formData.get("pollId") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(poll)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("vote_community_poll", { poll, choice });
+  if (error) return;
+  revalidatePath(back.path);
+  redirect(back.path);
+}
+
 async function communityBack(formData: FormData) {
   const id = String(formData.get("communityId") ?? "");
   const slug = String(formData.get("slug") ?? "");
