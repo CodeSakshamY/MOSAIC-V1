@@ -275,7 +275,7 @@ Not started. Future phase.
 
 - [ ] Recommendations, matching, natural-language search, writing help, summaries, eligibility checks, moderation signals
 - [x] Labels on AI-generated content
-- [ ] No fabricated opportunities, credentials, results or activity
+- [x] No fabricated opportunities, credentials, results or activity
 
 ## 16. User settings and personalisation
 
