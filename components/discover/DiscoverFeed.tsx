@@ -434,7 +434,7 @@ async function EventList() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("opportunities")
-    .select("id, title, official_url, start_date, is_online, category")
+    .select("id, title, slug, official_url, start_date, is_online, category")
     .eq("is_published", true)
     .is("removed_at", null)
     .order("created_at", { ascending: false })
@@ -448,7 +448,9 @@ async function EventList() {
         {rows.map((item) => (
           <li key={item.id} className="repo-row">
             <div className="repo-title">
-              <strong>{item.title}</strong>
+              <strong>
+                <Link href={`/opportunities/${item.slug}`}>{item.title}</Link>
+              </strong>
               <span className="repo-visibility">{item.is_online ? "Online" : "In person"}</span>
             </div>
             <p>

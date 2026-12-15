@@ -83,7 +83,9 @@ export default async function OpportunitiesPage({
         {events.map((item) => (
           <li key={item.id} className="repo-row">
             <div className="repo-title">
-              <strong>{item.title}</strong>
+              <strong>
+                <Link href={`/opportunities/${item.slug}`}>{item.title}</Link>
+              </strong>
               <span className="repo-visibility">{item.is_online ? "Online" : "In person"}</span>
             </div>
             <p>{item.description}</p>

@@ -670,6 +670,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `092_opportunity_progress.sql` | A person can mark a listing saved, applied, shortlisted, or completed. |
 | `093_reminder_type.sql` | Notifications can record a deadline reminder. |
 | `094_deadline_reminders.sql` | Opening notifications records a reminder for a saved deadline due within seven days. |
+| `095_event_reminders.sql` | The same opening records a reminder for a saved event dated within seven days. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
