@@ -14,6 +14,7 @@ type Item = {
 
 export async function NotificationInbox({ userId }: { userId: string }) {
   const supabase = await createClient();
+  await supabase.rpc("record_deadline_reminders");
   const { data } = await supabase
     .from("notifications")
     .select("id, type, message, read_at, created_at, actor_id, post_id, project_id")

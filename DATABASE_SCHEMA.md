@@ -668,6 +668,8 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `090_staff_check.sql` | A signed-in person can ask whether they are staff. |
 | `091_staff_remove_report.sql` | Staff can remove the post, project, comment, or opportunity on an open report. |
 | `092_opportunity_progress.sql` | A person can mark a listing saved, applied, shortlisted, or completed. |
+| `093_reminder_type.sql` | Notifications can record a deadline reminder. |
+| `094_deadline_reminders.sql` | Opening notifications records a reminder for a saved deadline due within seven days. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
