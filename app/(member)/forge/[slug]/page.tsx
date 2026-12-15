@@ -222,6 +222,10 @@ async function ProjectView({
   const logs = logResult.data ?? [];
   const roster = memberResult.data ?? [];
   const requests = requestResult.data ?? [];
+  const requestIds = requests.map((request) => request.id);
+  const { data: contributionMessageRows } = requestIds.length
+    ? await supabase.from("scoped_messages").select("id, target_id, author_id, body").eq("context", "contribution").in("target_id", requestIds).order("created_at")
+    : { data: [] };
   const forks = forksResult.data ?? [];
   const ancestors: { id: string; name: string; slug: string }[] = [];
   const seen = new Set<string>([project.id]);
@@ -280,6 +284,7 @@ async function ProjectView({
       ...logs.map((log) => log.author_id),
       ...lineageMembers.map((person) => person.profile_id),
       ...requests.map((request) => request.requester_id),
+      ...(contributionMessageRows ?? []).map((note) => note.author_id),
       ...(commentRows ?? []).map((comment) => comment.author_id),
     ]),
   ];
@@ -548,9 +553,16 @@ async function ProjectView({
               <ProjectDiscussion projectId={project.id} />
               <Collaboration
                 projectId={project.id}
+                slug={project.slug}
                 isOwner={isOwner}
                 canRequest={canRequest}
                 requests={collaboration}
+                messages={(contributionMessageRows ?? []).map((note) => ({
+                  id: note.id,
+                  targetId: note.target_id,
+                  author: authorNames.get(note.author_id) ?? "builder",
+                  body: note.body,
+                }))}
               />
               <Milestones
                 projectId={project.id}

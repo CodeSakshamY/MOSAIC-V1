@@ -1,15 +1,19 @@
 import Link from "next/link";
+import { postScopedMessage } from "@/lib/messages/actions";
 import { requestContribution, reviewContribution, withdrawContribution } from "@/lib/projects/actions";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export function Collaboration({
   projectId,
+  slug,
   isOwner,
   canRequest,
   requests,
+  messages,
 }: {
   projectId: string;
+  slug: string;
   isOwner: boolean;
   canRequest: boolean;
   requests: {
@@ -22,6 +26,7 @@ export function Collaboration({
     mine: boolean;
     project: { name: string; slug: string } | null;
   }[];
+  messages: { id: string; targetId: string; author: string; body: string }[];
 }) {
   const pendingMine = requests.find((request) => request.mine && request.status === "pending");
   const pending = requests.filter((request) => request.status === "pending" && !request.mine);
@@ -45,6 +50,22 @@ export function Collaboration({
           ) : null}
           <p>{request.message}</p>
           <p className="repo-meta">{request.proposed}</p>
+          <ul className="repo-list" role="list">
+            {messages.filter((note) => note.targetId === request.id).map((note) => (
+              <li key={note.id}>
+                <p>{note.body}</p>
+                <p className="repo-meta">{note.author}</p>
+              </li>
+            ))}
+          </ul>
+          <form className="form-stack" action={postScopedMessage}>
+            <input type="hidden" name="context" value="contribution" />
+            <input type="hidden" name="targetId" value={request.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor={`request-reply-${request.id}`}>Reply</label>
+            <textarea id={`request-reply-${request.id}`} name="body" required maxLength={2000} rows={2} className="repo-search-input" />
+            <button className="text-button" type="submit">Send reply</button>
+          </form>
           <form action={reviewContribution}>
             <input type="hidden" name="projectId" value={projectId} />
             <input type="hidden" name="requestId" value={request.id} />
@@ -69,14 +90,32 @@ export function Collaboration({
         </p>
       ))}
       {pendingMine ? (
-        <form action={withdrawContribution}>
-          <input type="hidden" name="projectId" value={projectId} />
-          <input type="hidden" name="requestId" value={pendingMine.id} />
-          <p>Request sent. Status: pending. {pendingMine.message}</p>
-          <button className="text-button" type="submit">
-            Withdraw request
-          </button>
-        </form>
+        <>
+          <form action={withdrawContribution}>
+            <input type="hidden" name="projectId" value={projectId} />
+            <input type="hidden" name="requestId" value={pendingMine.id} />
+            <p>Request sent. Status: pending. {pendingMine.message}</p>
+            <button className="text-button" type="submit">
+              Withdraw request
+            </button>
+          </form>
+          <ul className="repo-list" role="list">
+            {messages.filter((note) => note.targetId === pendingMine.id).map((note) => (
+              <li key={note.id}>
+                <p>{note.body}</p>
+                <p className="repo-meta">{note.author}</p>
+              </li>
+            ))}
+          </ul>
+          <form className="form-stack" action={postScopedMessage}>
+            <input type="hidden" name="context" value="contribution" />
+            <input type="hidden" name="targetId" value={pendingMine.id} />
+            <input type="hidden" name="slug" value={slug} />
+            <label htmlFor={`request-reply-${pendingMine.id}`}>Reply</label>
+            <textarea id={`request-reply-${pendingMine.id}`} name="body" required maxLength={2000} rows={2} className="repo-search-input" />
+            <button className="text-button" type="submit">Send reply</button>
+          </form>
+        </>
       ) : null}
       {canRequest && !pendingMine ? (
         <form className="form-stack" action={requestContribution}>

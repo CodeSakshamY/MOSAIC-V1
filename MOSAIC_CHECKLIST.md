@@ -213,7 +213,7 @@ Status is what a person can do in the app today. A database table with no screen
 
 Later phase. Not started, on purpose. Unrestricted direct messages are out of the first release.
 
-- [ ] Collaboration-request conversations
+- [x] Collaboration-request conversations
 - [ ] Project-specific discussions as messages
 - [ ] Community discussions as messages
 - [x] Notifications for replies and mentions
