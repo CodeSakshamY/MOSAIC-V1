@@ -207,7 +207,7 @@ Status is what a person can do in the app today. A database table with no screen
 - [x] Announcements, polls and resource sharing
 - [x] Community discovery
 - [x] Follow or join communities
-- [ ] Community-specific recommendations
+- [x] Community-specific recommendations
 
 ## 10. Messaging and communication
 
