@@ -261,7 +261,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Verified achievements
 - [ ] Community contribution recognition
 - [x] Helpful answer recognition
-- [ ] Open-source contribution links
+- [x] Open-source contribution links
 - [ ] Peer endorsements for specific skills
 - [ ] Builder badges with transparent criteria
 - [ ] Research and competition achievements as their own records

@@ -87,7 +87,7 @@ export async function ProfessionalProfile({
       .order("created_at", { ascending: false }),
     supabase
       .from("projects")
-      .select("id, name, slug, description, tagline, subcategory, category, visibility, status, profile_featured_at, created_at")
+      .select("id, name, slug, description, tagline, subcategory, category, visibility, status, profile_featured_at, created_at, github_url")
       .eq("owner_id", profileId)
       .is("removed_at", null)
       .order("updated_at", { ascending: false }),
@@ -729,6 +729,11 @@ export async function ProfessionalProfile({
               </div>
               {project.tagline ? <p className="repo-meta">{project.tagline}</p> : null}
               <p>{project.description}</p>
+              {project.visibility === "public" && project.github_url ? (
+                <p>
+                  <a href={project.github_url}>Open source</a>
+                </p>
+              ) : null}
               {editable && project.visibility === "public" ? (
                 <form action={featureProject}>
                   <input type="hidden" name="projectId" value={project.id} />
