@@ -75,3 +75,31 @@ export async function updateCommunity(_state: { error?: string } | null, formDat
   revalidatePath(`/communities/${slug}`);
   redirect(`/communities/${slug}`);
 }
+
+export async function saveCommunityMembership(formData: FormData) {
+  const member = await getMember();
+  if (!member) redirect("/profile?next=/communities");
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const communityId = String(formData.get("communityId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const mode = String(formData.get("membership") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(communityId) || !isProjectSlug(slug)) return;
+  if (mode !== "public" && mode !== "private" && mode !== "restricted") return;
+  const supabase = await createClient();
+  const { data: membership } = await supabase
+    .from("community_members")
+    .select("role")
+    .eq("community_id", communityId)
+    .eq("profile_id", member.id)
+    .eq("role", "owner")
+    .maybeSingle();
+  if (!membership) return;
+  const { error } = await supabase
+    .from("communities")
+    .update({ membership: mode, visibility: mode === "private" ? "private" : "public" })
+    .eq("id", communityId);
+  if (error) return;
+  revalidatePath(`/communities/${slug}`);
+  redirect(`/communities/${slug}`);
+}

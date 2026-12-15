@@ -679,6 +679,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `101_skill_endorsements.sql` | Another person can endorse a skill already listed on a profile. |
 | `102_profile_locale.sql` | The account language is English or Hindi and is used for dates. |
 | `103_ai_assisted_posts.sql` | The author can label a post as written with AI. The label cannot be changed later. |
+| `104_community_membership.sql` | A community can be public, private, or restricted. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
