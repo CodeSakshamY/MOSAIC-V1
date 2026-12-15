@@ -240,6 +240,7 @@ export async function createFeedPost(_state: { error?: string } | null, formData
     link_url: attachment.website,
     visibility: "public",
     is_demo: false,
+    ai_assisted: formData.get("ai") === "1",
   });
   if (error) return { error: "The post was not saved." };
   revalidatePath("/discover");

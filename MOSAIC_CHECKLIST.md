@@ -274,7 +274,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 Not started. Future phase.
 
 - [ ] Recommendations, matching, natural-language search, writing help, summaries, eligibility checks, moderation signals
-- [ ] Labels on AI-generated content
+- [x] Labels on AI-generated content
 - [ ] No fabricated opportunities, credentials, results or activity
 
 ## 16. User settings and personalisation
