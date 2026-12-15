@@ -69,6 +69,17 @@ export async function DiscoverFeed({ view, filters }: { view: View; filters: Dis
           <form className="discover-filters" action="/discover">
             <input type="hidden" name="view" value="everything" />
             {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
+            {filters.kind ? <input type="hidden" name="kind" value={filters.kind} /> : null}
+            <label htmlFor="search-kind">Show</label>
+            <select id="search-kind" name="kind" className="field-select" defaultValue={filters.kind}>
+              <option value="">Everything</option>
+              <option value="people">People</option>
+              <option value="projects">Projects</option>
+              <option value="posts">Posts</option>
+              <option value="opportunities">Opportunities</option>
+              <option value="events">Events</option>
+              <option value="skills">Skills</option>
+            </select>
             <label htmlFor="search-discipline">Discipline</label>
             <select id="search-discipline" name="type" className="field-select" defaultValue={filters.type ?? ""}>
               <option value="">Any</option>
@@ -79,7 +90,7 @@ export async function DiscoverFeed({ view, filters }: { view: View; filters: Dis
               ))}
             </select>
             <button className="text-button" type="submit">
-              Apply discipline
+              Apply filters
             </button>
           </form>
         ) : null}
@@ -724,7 +735,15 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
     ? (await supabase.from("profile_communities").select("name").ilike("name", `%${term}%`).limit(8)).data ?? []
     : [];
   const communityNames = [...new Set((communities ?? []).map((row) => row.name))];
-  const total = people.length + matchedProjects.length + posts.length + opportunities.length + events.length + skills.length + communityNames.length;
+  const shown = (kind: string, count: number) => (!filters.kind || filters.kind === kind ? count : 0);
+  const total =
+    shown("people", people.length) +
+    shown("projects", matchedProjects.length) +
+    shown("posts", posts.length) +
+    shown("opportunities", opportunities.length) +
+    shown("events", events.length) +
+    shown("skills", skills.length) +
+    (filters.kind ? 0 : communityNames.length);
   return (
     <section aria-labelledby="discover-search-heading">
       <h2 id="discover-search-heading">Search</h2>
@@ -754,7 +773,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
       ) : null}
       {!term ? <p>Type a search above.</p> : null}
       {term && total === 0 ? <p>Nothing matched.</p> : null}
-      {people.length ? (
+      {people.length && (!filters.kind || filters.kind === "people") ? (
         <>
           <h3>People</h3>
           <ul className="repo-list" role="list">
@@ -768,7 +787,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
-      {projects.length ? (
+      {matchedProjects.length && (!filters.kind || filters.kind === "projects") ? (
         <>
           <h3>Projects</h3>
           <ul className="repo-list" role="list">
@@ -780,7 +799,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
-      {posts.length ? (
+      {posts.length && (!filters.kind || filters.kind === "posts") ? (
         <>
           <h3>Posts</h3>
           <ul className="repo-list" role="list">
@@ -792,7 +811,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
-      {opportunities.length ? (
+      {opportunities.length && (!filters.kind || filters.kind === "opportunities") ? (
         <>
           <h3>Opportunities</h3>
           <ul className="repo-list" role="list">
@@ -804,7 +823,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
-      {events.length ? (
+      {events.length && (!filters.kind || filters.kind === "events") ? (
         <>
           <h3>Events</h3>
           <ul className="repo-list" role="list">
@@ -816,7 +835,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
-      {skills.length ? (
+      {skills.length && (!filters.kind || filters.kind === "skills") ? (
         <>
           <h3>Skills</h3>
           <ul className="repo-list" role="list">
@@ -828,7 +847,7 @@ async function SearchEverything({ filters }: { filters: DiscoverFilters }) {
           </ul>
         </>
       ) : null}
-      {communityNames.length ? (
+      {communityNames.length && !filters.kind ? (
         <>
           <h3>Communities</h3>
           <ul className="repo-list" role="list">
@@ -1317,6 +1336,7 @@ function DiscoverSearch({ view, filters }: { view: "people" | "projects" | "ever
       {filters.place ? <input type="hidden" name="place" value={filters.place} /> : null}
       {filters.skill ? <input type="hidden" name="skill" value={filters.skill} /> : null}
       {filters.type ? <input type="hidden" name="type" value={filters.type} /> : null}
+      {filters.kind ? <input type="hidden" name="kind" value={filters.kind} /> : null}
       <label htmlFor="discover-search">Search</label>
       <input
         id="discover-search"

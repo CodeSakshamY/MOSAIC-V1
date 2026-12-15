@@ -249,7 +249,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [x] Search people, projects, posts, communities, opportunities, events, skills and tags
 - [x] Search by discipline
 - [x] Recent and suggested searches
-- [ ] Search filters
+- [x] Search filters
 - [ ] Relevance ranking
 - [ ] Typo-tolerant search
 - [ ] Related search suggestions

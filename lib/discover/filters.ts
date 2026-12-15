@@ -16,10 +16,14 @@ export type DiscoverFilters = {
   type: ProjectCategory | null;
   status: ProjectStatus | null;
   sort: DiscoverSort;
+  kind: SearchKind | "";
 };
 
 export const discoverSorts = ["latest", "relevance", "popular"] as const;
 export type DiscoverSort = (typeof discoverSorts)[number];
+
+export const searchKinds = ["people", "projects", "posts", "opportunities", "events", "skills"] as const;
+export type SearchKind = (typeof searchKinds)[number];
 
 const skillPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -44,6 +48,7 @@ export function readDiscoverFilters(input: {
   type?: string;
   status?: string;
   sort?: string;
+  kind?: string;
 }): DiscoverFilters {
   const q = (input.q ?? "").trim().replace(/[%_\\]/g, "").replace(/\s+/g, " ").slice(0, 80);
   const age = ageGroups.find((group) => group.value === input.age)?.value ?? null;
@@ -61,7 +66,8 @@ export function readDiscoverFilters(input: {
   const type = input.type && isProjectCategory(input.type) ? input.type : null;
   const status = input.status && isProjectStatus(input.status) ? input.status : null;
   const sort = discoverSorts.find((item) => item === input.sort) ?? "latest";
-  return { q, age, place, skill, discipline, interest, experience, availability, looking, type, status, sort };
+  const kind = searchKinds.find((item) => item === input.kind) ?? "";
+  return { q, age, place, skill, discipline, interest, experience, availability, looking, type, status, sort, kind };
 }
 
 export function peopleFilterActive(filters: DiscoverFilters) {

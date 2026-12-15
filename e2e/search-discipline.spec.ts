@@ -77,7 +77,7 @@ test("search can keep one project discipline", async ({ page }) => {
   await expect(page).toHaveURL(/\/forge\/disc-/);
   await page.goto(`/discover?view=everything&q=${stamp}`);
   await page.locator("#search-discipline").selectOption("Hardware");
-  await page.getByRole("button", { name: "Apply discipline" }).click();
+  await page.getByRole("button", { name: "Apply filters" }).click();
   const section = page.locator("[aria-labelledby='discover-search-heading']");
   await expect(section.locator("a[href*='/forge/']", { hasText: hardware })).toHaveCount(1);
   await expect(section.getByRole("link", { name: software, exact: true })).toHaveCount(0);
