@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: "40mb",
+      bodySizeLimit: "4mb",
     },
   },
   cacheComponents: true,

@@ -698,6 +698,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `120_operations.sql` | Staff can read error logs, counts, page timing, and a daily username backup. |
 | `121_backup_file_grant.sql` | The database role is allowed to write the backup file when the grant is permitted. |
 | `122_mfa.sql` | An optional authenticator, with backup codes that can turn it off. |
+| `123_reminder_cron_grant.sql` | The server secret key can run the reminder job for the Vercel cron. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 

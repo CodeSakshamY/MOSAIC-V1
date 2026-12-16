@@ -13,7 +13,7 @@ export function ReelComposer() {
       <div className="field">
         <Label htmlFor="reel-media">Photo or reel</Label>
         <Input id="reel-media" name="media" type="file" accept="image/*,video/mp4,video/webm" required />
-        <p className="form-note">Photos up to 5 MB. MP4 or WebM reels up to 32 MB.</p>
+        <p className="form-note">Photos, MP4, and WebM up to 4 MB.</p>
       </div>
       <div className="field">
         <Label htmlFor="reel-caption">Caption</Label>

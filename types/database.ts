@@ -1465,6 +1465,9 @@ isOneToOne: false
 "record_service_log":
 { Args: { "level": string; "note": string; "path": string; "duration": number }; Returns: undefined
                            },
+"record_due_reminders":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "backup_schedule":
 { Args: Record<PropertyKey, never>; Returns: string
                            },

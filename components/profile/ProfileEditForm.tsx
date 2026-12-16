@@ -31,7 +31,7 @@ export function ProfileEditForm({
       <div className="field">
         <Label htmlFor="edit-banner">Banner</Label>
         <Input id="edit-banner" name="banner" type="file" accept="image/*" />
-        <p className="form-note">A wide photo across the top. JPEG, PNG, or WebP, up to 5 MB.</p>
+        <p className="form-note">A wide photo across the top. JPEG, PNG, or WebP, up to 4 MB.</p>
       </div>
       <div className="field">
         <Label htmlFor="edit-avatar">Profile photo</Label>
