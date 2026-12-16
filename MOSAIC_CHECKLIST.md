@@ -320,7 +320,7 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [ ] Email delivery beyond local development mail
 - [x] Rate limiting
 - [x] Database migrations
-- [ ] Error monitoring, analytics, automated backups, logging, performance monitoring
+- [x] Error monitoring, analytics, automated backups, logging, performance monitoring
 - [x] SEO for public projects and profiles
 - [x] Skip link and dark colour scheme
 - [x] Secure file uploads that check the file bytes

@@ -20,6 +20,7 @@ export default async function ModerationPage() {
       </SectionPage>
     );
   }
+  const started = Date.now();
   const { data: reports } = await supabase
     .from("reports")
     .select("id, reason, description, post_id, project_id, comment_id, opportunity_id, profile_id, message_id, created_at")
@@ -108,6 +109,42 @@ export default async function ModerationPage() {
           ))}
         </ul>
       </section>
+      <Operations started={started} />
     </SectionPage>
+  );
+}
+
+async function Operations({ started }: { started: number }) {
+  const supabase = await createClient();
+  const loadedIn = Date.now() - started;
+  await supabase.rpc("record_service_log", {
+    level: "info",
+    note: "Moderation page",
+    path: "/moderation",
+    duration: loadedIn,
+  });
+  const [{ count: profileCount }, { count: projectCount }, { count: postCount }, { data: logs }, { data: backup }] = await Promise.all([
+    supabase.from("profile_directory").select("id", { count: "exact", head: true }).eq("visibility", "public").eq("onboarding_complete", true),
+    supabase.from("projects").select("id", { count: "exact", head: true }).eq("visibility", "public").is("removed_at", null),
+    supabase.from("posts").select("id", { count: "exact", head: true }).is("removed_at", null),
+    supabase.from("service_logs").select("id, level, message, duration_ms").order("created_at", { ascending: false }).limit(8),
+    supabase.rpc("backup_schedule"),
+  ]);
+  const errors = (logs ?? []).filter((log) => log.level === "error");
+  return (
+    <section aria-labelledby="operations-heading">
+      <h2 id="operations-heading">Operations</h2>
+      <p>Public profiles: {profileCount ?? 0}. Public projects: {projectCount ?? 0}. Posts: {postCount ?? 0}.</p>
+      <p className="form-note">These are counts. They are not scores.</p>
+      <p>This page loaded in {loadedIn} ms.</p>
+      <p>{backup ? `Daily backup: ${backup}` : "No backup is scheduled."}</p>
+      <h3>Errors</h3>
+      {errors.length === 0 ? <p>No errors recorded.</p> : null}
+      <ul className="repo-list" role="list">
+        {errors.map((log) => (
+          <li key={log.id}>{log.message}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

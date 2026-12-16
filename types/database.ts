@@ -961,8 +961,14 @@ isOneToOne: false
                   Insert: { "community_id": string,"created_at"?: string,"profile_id": string }
                   Update: { "community_id"?: string,"created_at"?: string,"profile_id"?: string }
                   Relationships: []
+                },"service_logs": {
+                  Row: { "created_at": string,"duration_ms": number | null,"id": string,"level": string,"message": string,"path": string | null }
+                  ComputedFields: never
+                  Insert: { "created_at"?: string,"duration_ms"?: number | null,"id"?: string,"level": string,"message": string,"path"?: string | null }
+                  Update: { "created_at"?: string,"duration_ms"?: number | null,"id"?: string,"level"?: string,"message"?: string,"path"?: string | null }
+                  Relationships: []
                 },"scoped_messages": {
-                  Row: { "attachment_url": string | null,"accepted_at": string | null,"attachment_url": string | null,"author_id": string,"body": string,"context": string,"created_at": string,"id": string,"link": string | null,"removed_at": string | null,"target_id": string }
+                  Row: { "accepted_at": string | null,"attachment_url": string | null,"author_id": string,"body": string,"context": string,"created_at": string,"id": string,"link": string | null,"removed_at": string | null,"target_id": string }
                   ComputedFields: never
                   Insert: { "accepted_at"?: string | null,"attachment_url"?: string | null,"author_id": string,"body": string,"context": string,"created_at"?: string,"id"?: string,"link"?: string | null,"removed_at"?: string | null,"target_id": string }
                   Update: { "attachment_url"?: string | null,"author_id"?: string,"body"?: string,"context"?: string,"created_at"?: string,"id"?: string,"link"?: string | null,"target_id"?: string }
@@ -1455,6 +1461,12 @@ isOneToOne: false
                            },
 "save_message_privacy":
 { Args: { "project": string; "choice": string }; Returns: undefined
+                           },
+"record_service_log":
+{ Args: { "level": string; "note": string; "path": string; "duration": number }; Returns: undefined
+                           },
+"backup_schedule":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "toggle_community_follow":
 { Args: { "community": string }; Returns: undefined

@@ -695,6 +695,8 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `117_message_extras.sql` | A message can include an https link and a stored photo. |
 | `118_message_safety.sql` | Mute, block, a report, a message request, a send limit, and who can message a project. |
 | `119_due_reminders.sql` | An hourly job writes deadline and event reminders for everyone who saved a listing. |
+| `120_operations.sql` | Staff can read error logs, counts, page timing, and a daily username backup. |
+| `121_backup_file_grant.sql` | The database role is allowed to write the backup file when the grant is permitted. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 
