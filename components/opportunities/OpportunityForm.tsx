@@ -53,6 +53,14 @@ export function OpportunityForm() {
         <p className="form-note">Leave this empty when the organiser has not published a deadline.</p>
       </div>
       <div className="field">
+        <Label htmlFor="opportunity-min-age">Minimum age</Label>
+        <Input id="opportunity-min-age" name="minAge" inputMode="numeric" maxLength={3} />
+      </div>
+      <div className="field">
+        <Label htmlFor="opportunity-max-age">Maximum age</Label>
+        <Input id="opportunity-max-age" name="maxAge" inputMode="numeric" maxLength={3} />
+      </div>
+      <div className="field">
         <Label htmlFor="opportunity-description">Details</Label>
         <Textarea id="opportunity-description" name="description" required maxLength={8000} rows={4} />
       </div>

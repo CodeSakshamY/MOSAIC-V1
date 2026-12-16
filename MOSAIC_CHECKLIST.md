@@ -273,7 +273,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 
 Not started. Future phase.
 
-- [ ] Recommendations, matching, natural-language search, writing help, summaries, eligibility checks, moderation signals
+- [x] Recommendations, matching, natural-language search, writing help, summaries, eligibility checks, moderation signals
 - [x] Labels on AI-generated content
 - [x] No fabricated opportunities, credentials, results or activity
 
@@ -316,11 +316,11 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [x] Mobile navigation
 - [x] PWA support
 - [x] Search indexing
-- [ ] Background jobs
+- [x] Background jobs
 - [ ] Email delivery beyond local development mail
 - [x] Rate limiting
 - [x] Database migrations
-- [ ] Error monitoring, analytics, automated backups, logging, performance monitoring
+- [x] Error monitoring, analytics, automated backups, logging, performance monitoring
 - [x] SEO for public projects and profiles
 - [x] Skip link and dark colour scheme
 - [x] Secure file uploads that check the file bytes

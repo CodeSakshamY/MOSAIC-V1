@@ -19,6 +19,8 @@ export async function announceOpportunity(_state: { error?: string } | null, for
   const category = String(formData.get("category") ?? "");
   const link = parseWebsite(String(formData.get("url") ?? ""));
   const deadlineText = String(formData.get("deadline") ?? "").trim();
+  const minText = String(formData.get("minAge") ?? "").trim();
+  const maxText = String(formData.get("maxAge") ?? "").trim();
   const eligibility = String(formData.get("eligibility") ?? "").trim().slice(0, 1000);
   const region = String(formData.get("region") ?? "").trim().slice(0, 80);
   const countryText = String(formData.get("country") ?? "").trim();
@@ -33,6 +35,13 @@ export async function announceOpportunity(_state: { error?: string } | null, for
     if (!/^\d{4}-\d{2}-\d{2}$/.test(deadlineText)) return { error: "Use a real date, or leave the deadline empty." };
     deadline = `${deadlineText}T00:00:00.000Z`;
   }
+  const minAge = minText ? Number(minText) : null;
+  const maxAge = maxText ? Number(maxText) : null;
+  if ((minText && !Number.isInteger(minAge)) || (maxText && !Number.isInteger(maxAge))) return { error: "Use a whole number for the age, or leave it empty." };
+  if ((minAge != null && (minAge < 0 || minAge > 120)) || (maxAge != null && (maxAge < 0 || maxAge > 120))) {
+    return { error: "Use an age from 0 to 120, or leave it empty." };
+  }
+  if (minAge != null && maxAge != null && minAge > maxAge) return { error: "The minimum age is higher than the maximum age." };
   const slug = projectSlug(title);
   if (slug.length < 3) return { error: "Use a title that can become a link." };
   const supabase = await createClient();
@@ -52,6 +61,8 @@ export async function announceOpportunity(_state: { error?: string } | null, for
     official_url: link.website,
     deadline,
     eligibility: eligibility || null,
+    min_age: minAge,
+    max_age: maxAge,
     country: countryText ? countryText.toUpperCase() : null,
     state: region || null,
     is_published: true,
