@@ -22,7 +22,7 @@ export default async function ModerationPage() {
   }
   const { data: reports } = await supabase
     .from("reports")
-    .select("id, reason, description, post_id, project_id, comment_id, opportunity_id, profile_id, created_at")
+    .select("id, reason, description, post_id, project_id, comment_id, opportunity_id, profile_id, message_id, created_at")
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(30);
@@ -52,6 +52,7 @@ export default async function ModerationPage() {
                 <p>
                   <strong>{report.reason}</strong>
                   {post?.title ? ` · ${post.title}` : ""}
+                  {report.message_id ? " · Message" : ""}
                 </p>
                 {report.description ? <p>{report.description}</p> : null}
                 <form action={dismissReport}>

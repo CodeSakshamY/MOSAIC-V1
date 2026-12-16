@@ -42,6 +42,45 @@ export async function postScopedMessage(formData: FormData) {
     link: parsed.website ?? "",
     attachment: stored.url ?? "",
   });
+  if (error) {
+    if (error.message.includes("Slow down") || error.message.includes("Already sent") || error.message.includes("Not allowed")) {
+      redirect(`${back}?message=limited`);
+    }
+    return;
+  }
+  revalidatePath(back);
+  redirect(back);
+}
+
+export async function acceptMessageRequest(formData: FormData) {
+  const slug = String(formData.get("slug") ?? "");
+  const message = String(formData.get("messageId") ?? "");
+  if (!isProjectSlug(slug) || !/^[0-9a-f-]{36}$/i.test(message)) return;
+  const back = `/forge/${slug}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("accept_message_request", { message });
+  if (error) return;
+  revalidatePath(back);
+  redirect(back);
+}
+
+export async function saveMessagePrivacy(formData: FormData) {
+  const slug = String(formData.get("slug") ?? "");
+  const project = String(formData.get("projectId") ?? "");
+  const choice = String(formData.get("privacy") ?? "");
+  if (!isProjectSlug(slug) || !/^[0-9a-f-]{36}$/i.test(project)) return;
+  if (choice !== "everyone" && choice !== "members" && choice !== "owner") return;
+  const back = `/forge/${slug}`;
+  const member = await getMember();
+  if (!member) redirect(`/profile?next=${encodeURIComponent(back)}`);
+  const gate = memberGate(member);
+  if (gate) redirect(gate);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_message_privacy", { project, choice });
   if (error) return;
   revalidatePath(back);
   redirect(back);

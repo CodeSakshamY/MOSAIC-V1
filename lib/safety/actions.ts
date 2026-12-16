@@ -230,6 +230,33 @@ export async function hidePost(formData: FormData) {
   revalidatePath("/settings");
 }
 
+export async function reportMessage(formData: FormData) {
+  const messageId = String(formData.get("messageId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const context = String(formData.get("context") ?? "");
+  if (!idPattern.test(messageId)) return;
+  const next = context === "community" ? `/communities/${slug}` : `/forge/${slug}`;
+  const member = await requireMember(next);
+  const why = reason(formData);
+  if (!why) redirect(`${next}?reported=missing`);
+  const supabase = await createClient();
+  const { data: message } = await supabase
+    .from("scoped_messages")
+    .select("id, author_id, body")
+    .eq("id", messageId)
+    .is("removed_at", null)
+    .maybeSingle();
+  if (!message || message.author_id === member.id) return;
+  const written = note(formData);
+  const { error } = await supabase.from("reports").insert({
+    reporter_id: member.id,
+    message_id: message.id,
+    reason: why,
+    description: written ?? `Message: ${message.body.slice(0, 180)}`,
+  });
+  redirect(error ? `${next}?reported=missing` : `${next}?reported=1`);
+}
+
 export async function unhidePost(formData: FormData) {
   const postId = String(formData.get("postId") ?? "");
   if (!idPattern.test(postId)) return;
