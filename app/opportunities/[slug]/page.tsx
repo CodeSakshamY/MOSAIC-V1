@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { opportunityCategoryLabel } from "@/lib/opportunities/categories";
+import { eligibilityLine, isAgeGroup } from "@/lib/opportunities/eligibility";
 import { addEventComment, setEventFollowup, setOpportunityProgress, toggleOpportunitySave, withdrawOpportunity } from "@/lib/opportunities/actions";
 import { reportOpportunity } from "@/lib/safety/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -31,12 +32,17 @@ export default async function OpportunityDetailPage({
   const supabase = await createClient();
   const { data } = await supabase
     .from("opportunities")
-    .select("id, title, organizer, official_url, deadline, start_date, description, category, eligibility, country, state, created_by, is_verified, summary, showcase_project_id")
+    .select("id, title, organizer, official_url, deadline, start_date, description, category, eligibility, country, state, created_by, is_verified, summary, showcase_project_id, min_age, max_age")
     .eq("slug", slug)
     .eq("is_published", true)
     .is("removed_at", null)
     .maybeSingle();
   if (!data) notFound();
+  const { data: viewer } = member
+    ? await supabase.from("profile_directory").select("age_group").eq("id", member.id).maybeSingle()
+    : { data: null };
+  const band = viewer?.age_group;
+  const ageLine = eligibilityLine(isAgeGroup(band) ? band : null, data.min_age, data.max_age);
   const signedIn = Boolean(member?.onboardingComplete && !member.suspended && !member.deletedAt);
   const event = data.category === "workshop" || data.category === "maker_event";
   const { data: saved } = member && signedIn
@@ -60,6 +66,7 @@ export default async function OpportunityDetailPage({
         <a href={data.official_url}>Official application link</a>
       </p>
       <p className="form-note">{data.deadline ? `Deadline ${data.deadline.slice(0, 10)}` : "No deadline was provided."}</p>
+      <p>{ageLine}</p>
       {data.start_date ? <p className="form-note">Date {data.start_date.slice(0, 10)}</p> : null}
       {data.start_date || data.deadline ? (
         <p>

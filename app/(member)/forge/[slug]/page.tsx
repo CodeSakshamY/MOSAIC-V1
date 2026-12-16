@@ -18,6 +18,7 @@ import { SkillsForm } from "@/components/build/SkillsForm";
 import { InviteForm } from "@/components/build/InviteForm";
 import { ProjectDiscussion } from "@/components/build/ProjectDiscussion";
 import { ScopedMessages } from "@/components/messages/ScopedMessages";
+import { firstSentence, writingLines } from "@/lib/projects/writing";
 import { saveMessagePrivacy } from "@/lib/messages/actions";
 import { ProjectCollaborationForm } from "@/components/build/ProjectCollaborationForm";
 import { GithubForm } from "@/components/build/GithubForm";
@@ -517,7 +518,13 @@ async function ProjectView({
                 isOwner={isOwner}
                 isPublic={project.visibility === "public"}
               />
-              <Overview description={project.description} forks={forksResult.data ?? []} />
+              <Overview
+                description={project.description}
+                tagline={project.tagline}
+                cover={project.cover_image_url}
+                isOwner={isOwner}
+                forks={forksResult.data ?? []}
+              />
               <section aria-labelledby="project-documentation-heading">
                 <h2 id="project-documentation-heading">Documentation</h2>
                 {project.detailed_description ? (
@@ -652,15 +659,40 @@ async function ProjectView({
 
 function Overview({
   description,
+  tagline,
+  cover,
+  isOwner,
   forks,
 }: {
   description: string;
+  tagline: string | null;
+  cover: string | null;
+  isOwner: boolean;
   forks: { name: string; slug: string }[];
 }) {
+  const excerpt = firstSentence(description);
+  const checks = writingLines({ description, tagline, cover });
   return (
     <section aria-labelledby="about-project">
       <h2 id="about-project">About</h2>
       <p>{description}</p>
+      {excerpt ? (
+        <>
+          <p data-testid="project-excerpt">{excerpt}</p>
+          <p className="form-note">First sentence of the description. MOSAIC does not write a summary.</p>
+        </>
+      ) : null}
+      {isOwner ? (
+        <div aria-labelledby="writing-help-heading">
+          <h2 id="writing-help-heading">Writing</h2>
+          <p className="form-note">These checks use the words already on this project. MOSAIC does not rewrite them.</p>
+          <ul className="repo-list" role="list">
+            {checks.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {forks.length > 0 ? (
         <>
           <h2>Forks</h2>

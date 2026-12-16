@@ -28,6 +28,14 @@ export default async function ModerationPage() {
     .limit(30);
   const rows = reports ?? [];
   const postIds = rows.flatMap((row) => (row.post_id ? [row.post_id] : []));
+  const { data: openReports } = postIds.length
+    ? await supabase.from("reports").select("post_id").eq("status", "open").in("post_id", postIds)
+    : { data: [] };
+  const openCount = new Map<string, number>();
+  for (const report of openReports ?? []) {
+    if (!report.post_id) continue;
+    openCount.set(report.post_id, (openCount.get(report.post_id) ?? 0) + 1);
+  }
   const { data: posts } = postIds.length
     ? await supabase.from("posts").select("id, title, author_id").in("id", postIds)
     : { data: [] };
@@ -55,6 +63,8 @@ export default async function ModerationPage() {
                   {report.message_id ? " · Message" : ""}
                 </p>
                 {report.description ? <p>{report.description}</p> : null}
+                {report.post_id ? <p>Open reports: {openCount.get(report.post_id) ?? 0}</p> : null}
+                <p className="form-note">This is a count of open reports. It is not a score.</p>
                 <form action={dismissReport}>
                   <input type="hidden" name="reportId" value={report.id} />
                   <button className="text-button" type="submit">

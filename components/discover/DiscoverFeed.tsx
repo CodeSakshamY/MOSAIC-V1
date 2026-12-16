@@ -47,9 +47,10 @@ const views = [
 
 type View = (typeof views)[number]["id"];
 
-export async function DiscoverFeed({ view, filters }: { view: View; filters: DiscoverFilters }) {
+export async function DiscoverFeed({ view, filters, phraseNote = null }: { view: View; filters: DiscoverFilters; phraseNote?: string | null }) {
   return (
     <div className="discover-feed">
+      {phraseNote ? <p className="form-note">{phraseNote}</p> : null}
       <form className="discover-section" action="/discover">
         <label htmlFor="discover-section">Section</label>
         <select id="discover-section" name="view" className="field-select" defaultValue={view}>
@@ -148,6 +149,68 @@ function hrefFor(view: View, filters: DiscoverFilters, type: ProjectCategory | n
   if (view === "projects" && filters.sort !== "latest") params.set("sort", filters.sort);
   const query = params.toString();
   return query ? `/discover?${query}` : "/discover";
+}
+
+async function SkillMatches({ memberId }: { memberId: string }) {
+  const supabase = await createClient();
+  const { data: mine } = await supabase.from("profile_skills").select("skill_id").eq("profile_id", memberId);
+  const skillIds = (mine ?? []).map((row) => row.skill_id);
+  const { data: links } = skillIds.length
+    ? await supabase.from("profile_skills").select("profile_id, skill_id").in("skill_id", skillIds).neq("profile_id", memberId)
+    : { data: [] };
+  const counts = new Map<string, number>();
+  for (const link of links ?? []) counts.set(link.profile_id, (counts.get(link.profile_id) ?? 0) + 1);
+  const ids = [...new Set((links ?? []).map((row) => row.profile_id))];
+  const { data: people } = ids.length
+    ? await supabase.from("profile_directory").select("id, username, display_name").in("id", ids).eq("visibility", "public").order("display_name").limit(20)
+    : { data: [] };
+  const rows = (people ?? []).flatMap((person) => {
+    const count = counts.get(person.id) ?? 0;
+    return person.username && count > 0 ? [{ username: person.username, name: person.display_name, count }] : [];
+  }).sort((left, right) => left.name.localeCompare(right.name)).slice(0, 20);
+  return (
+    <section aria-labelledby="skill-matches-heading">
+      <h2 id="skill-matches-heading">Matches</h2>
+      <p className="form-note">Shown when someone else lists a skill you listed. The number is how many skills you both listed. It is not a model.</p>
+      {rows.length === 0 ? <p>No shared skills yet.</p> : null}
+      <ul className="repo-list" role="list">
+        {rows.map((person) => (
+          <li key={person.username}>
+            <Link href={`/people/${person.username}`}>{person.name}</Link>
+            <p>{person.count === 1 ? "1 shared skill" : `${person.count} shared skills`}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+async function InterestSuggestions({ memberId }: { memberId: string }) {
+  const supabase = await createClient();
+  const { data: mine } = await supabase.from("profile_interests").select("interest_id").eq("profile_id", memberId);
+  const interestIds = (mine ?? []).map((row) => row.interest_id);
+  const { data: links } = interestIds.length
+    ? await supabase.from("profile_interests").select("profile_id").in("interest_id", interestIds).neq("profile_id", memberId)
+    : { data: [] };
+  const ids = [...new Set((links ?? []).map((row) => row.profile_id))];
+  const { data: people } = ids.length
+    ? await supabase.from("profile_directory").select("id, username, display_name").in("id", ids).eq("visibility", "public").order("display_name").limit(20)
+    : { data: [] };
+  const shown = (people ?? []).flatMap((person) => (person.username ? [{ username: person.username, name: person.display_name }] : []));
+  return (
+    <section aria-labelledby="interest-suggestions-heading">
+      <h2 id="interest-suggestions-heading">Suggested people</h2>
+      <p className="form-note">Shown because you share an interest. This is not a model and it is not a score.</p>
+      {shown.length === 0 ? <p>No shared interests yet.</p> : null}
+      <ul className="repo-list" role="list">
+        {shown.map((person) => (
+          <li key={person.username}>
+            <Link href={`/people/${person.username}`}>{person.name}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 async function PeopleList({ filters }: { filters: DiscoverFilters }) {
@@ -261,6 +324,8 @@ async function PeopleList({ filters }: { filters: DiscoverFilters }) {
       {member?.onboardingComplete ? <RelatedProjectPeople memberId={member.id} /> : null}
       <ResearchCollaborators />
       <FoundingTeams />
+      {member?.onboardingComplete && !filters.q && !filters.skill ? <SkillMatches memberId={member.id} /> : null}
+      {member?.onboardingComplete && !filters.q && !filters.skill ? <InterestSuggestions memberId={member.id} /> : null}
       <ul className="repo-list" role="list">
       {people.map((person) => {
         const place = [person.city, person.state].filter(Boolean).join(", ");
