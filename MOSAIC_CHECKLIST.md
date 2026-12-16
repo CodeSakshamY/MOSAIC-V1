@@ -316,7 +316,7 @@ The database has reports, sanctions and admin roles. There is no admin screen.
 - [x] Mobile navigation
 - [x] PWA support
 - [x] Search indexing
-- [ ] Background jobs
+- [x] Background jobs
 - [ ] Email delivery beyond local development mail
 - [x] Rate limiting
 - [x] Database migrations

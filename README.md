@@ -26,7 +26,7 @@ Settings has several colour schemes. Dark is the default. The sidebar stays dark
 
 Direct messages and group chats are not products. Open communities are listed on Discover. Community names on profiles are text a builder typed. Google sign-in is drawn and switched off. There is no two-factor sign-in. Signup, password reset, and email change are sent by Supabase Auth. The built-in mailer is enough for local development and is not enough for a public launch. See [deploy.md](./deploy.md).
 
-A report by itself does not hide a post from everyone. Staff can remove it from Moderation. Deadline reminders, "mark as applied", and a production error monitor are not built. [DEPLOYMENT.md](./DEPLOYMENT.md) is an older procedure and still says Polymath in places. [deploy.md](./deploy.md) is the current launch guide.
+A report by itself does not hide a post from everyone. Staff can remove it from Moderation. An hourly job writes deadline and event reminders for saved listings. A production error monitor is not built. [DEPLOYMENT.md](./DEPLOYMENT.md) is an older procedure and still says Polymath in places. [deploy.md](./deploy.md) is the current launch guide.
 
 The checklist in [MOSAIC_CHECKLIST.md](./MOSAIC_CHECKLIST.md) is the list of what is ticked. [CONTEXT.md](./CONTEXT.md) is the handoff for the next coding session.
 
