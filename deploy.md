@@ -45,6 +45,7 @@ Set these on the host. Names match `.env.example`.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key. If the project only has legacy keys, use the anon key here. It still goes through RLS. |
 | `SUPABASE_SECRET_KEY` | The secret key, server only. Legacy equivalent: the service-role key. Never prefix it with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_SITE_URL` | `https://mosaic.example`, no trailing path. |
+| `CRON_SECRET` | A random string of at least 16 characters. Vercel sends it as `Authorization: Bearer` to `/api/cron/reminders`. Server only. |
 | `ALLOW_DEMO_CONTENT` | Unset, or `false`. Demo rows must stay hidden. |
 
 Signup confirmation, password reset, and email change are sent by Supabase Auth, not by a mailer inside this repo. If SMTP is wrong, people can create a row and then never get in.
@@ -59,7 +60,13 @@ npm run typecheck
 npm run build
 ```
 
-On Vercel, import the GitHub repo, set the environment variables for Production, and set the production branch to `main`. Add the custom domain. After the domain works, re-check the Supabase Site URL and redirect list so they use that domain and not only the `vercel.app` host.
+On Vercel, import the GitHub repo, set the environment variables for Production, and set the production branch to `main`. The repo includes `vercel.json`: the site runs in Mumbai (`bom1`) on Node 24, and a daily cron calls `/api/cron/reminders` at 03:15 UTC. That route runs `record_due_reminders`. Set `CRON_SECRET` before the first deploy. Hobby projects can run one cron a day, which is the schedule in the file. A paid Supabase project can also keep the hourly database job from `119_due_reminders.sql`.
+
+Uploads go through the Next.js server action, so a file has to stay under 4 MB. Vercel rejects a larger request body before the app can shrink the photo. Photos, short videos, and PDFs all use that limit.
+
+In the Supabase dashboard, Authentication → Multi-factor, turn authenticator (TOTP) enrollment and verification on. The app's authenticator stays optional until a person sets it up.
+
+Add the custom domain. After the domain works, re-check the Supabase Site URL and redirect list so they use that domain and not only the `vercel.app` host.
 
 If you are not using Vercel, run the build on the server and keep `npm run start` behind HTTPS. One Node process is enough for 500 people. Restart it on deploy. Do not point it at the local Docker database.
 
@@ -102,11 +109,10 @@ Do this on the public URL before telling anyone else.
 
 ## What will still be missing after this deploy
 
-- Direct messages and MOSAIC groups.
-- Google sign-in.
-- Two-factor sign-in.
-- Deadline reminders and "mark as applied".
-- An error monitor, uptime check, and analytics. Add those with a hosted service when you have an account. The app does not ship a vendor key.
+- Direct messages. Conversations stay on a collaboration request, a project, a community, or a project team.
+- Google sign-in. The button stays off until a real Google OAuth client exists.
+- The username backup job in `120_operations.sql` writes a file on the database machine. Hosted Supabase does not allow that write. Turn on Supabase's own daily backups instead. The Vercel cron covers reminders.
+- If `db push` stops on `119_due_reminders.sql`, enable the `pg_cron` extension in the Supabase dashboard and run `db push` again.
 
 ## When something is wrong
 

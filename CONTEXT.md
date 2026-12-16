@@ -27,7 +27,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 - No private inbox between two people. A message belongs to a collaboration request, a project, a community, or a project team. `profile_communities` is still a list of names a person typed, separate from open communities.
 - Do not invent deadlines, trending scores, photos of real people, or recommended groups.
 - RLS stays on. Server auth uses `getClaims()`, not `getSession()`. Call `await connection()` before creating a Supabase client. `getMember` already does that. Do not wrap signed-in data in `"use cache"`. Pages that redirect export `instant = false`.
-- Do not edit an applied migration. The next file is `123_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 121, last file `122_mfa.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
+- Do not edit an applied migration. The next file is `124_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 122, last file `123_reminder_cron_grant.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
 - Types in `types/database.ts` are hand-patched. An insert the client cannot see because of RLS often still succeeds and then fails on `RETURNING`. Update only the columns you mean to change, or do the write in a security-definer function. That is why `staff_remove_report` exists.
 - `is_trusted_writer` is true for the local postgres role or while `app.system_write` / `app.anonymizing` is set. Do not treat `current_user` alone as staff inside a definer function.
 - Demo rows stay hidden unless `app.allow_demo` is set. The app does not set it. `ALLOW_DEMO_CONTENT` must stay off in any hosted environment.

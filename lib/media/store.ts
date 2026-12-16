@@ -4,8 +4,9 @@ import { videoKind } from "@/lib/auth/images";
 import { preparePhoto } from "@/lib/media/prepare";
 import type { Database } from "@/types/database";
 
-const MAX_VIDEO_BYTES = 32 * 1024 * 1024;
-const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 4_000_000;
+const MAX_VIDEO_BYTES = MAX_REQUEST_BYTES;
+const MAX_DOCUMENT_BYTES = MAX_REQUEST_BYTES;
 
 export const photoLimits = {
   avatar: { maxBytes: 1_500_000, maxEdge: 1024 },
@@ -34,16 +35,19 @@ export async function storeUserFile(
       ? { ok: false as const, error: "Choose a photo." }
       : { ok: true as const, url: null };
   }
+  if (value.size > MAX_REQUEST_BYTES) {
+    return { ok: false as const, error: "Use a file under 4 MB." };
+  }
 
   const bytes = new Uint8Array(await value.arrayBuffer());
   const video = options.allowVideo ? videoKind(bytes) : null;
   if (video) {
-    if (bytes.length > MAX_VIDEO_BYTES) return { ok: false as const, error: "Use a video under 32 MB." };
+    if (bytes.length > MAX_VIDEO_BYTES) return { ok: false as const, error: "Use a video under 4 MB." };
     return upload(supabase, userId, options.bucket, bytes, video, video === "mp4" ? "video/mp4" : "video/webm");
   }
 
   if (options.allowDocument && isPdf(bytes)) {
-    if (bytes.length > MAX_DOCUMENT_BYTES) return { ok: false as const, error: "Use a PDF under 8 MB." };
+    if (bytes.length > MAX_DOCUMENT_BYTES) return { ok: false as const, error: "Use a PDF under 4 MB." };
     return upload(supabase, userId, options.bucket, bytes, "pdf", "application/pdf");
   }
 
