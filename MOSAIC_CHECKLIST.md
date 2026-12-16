@@ -284,7 +284,7 @@ Not started. Future phase.
 - [x] Password change while signed in
 - [x] Account settings page with real controls
 - [x] Email settings
-- [ ] Two-factor authentication
+- [x] Two-factor authentication
 - [x] Connected accounts
 - [x] Privacy controls and profile visibility
 - [x] Follow and interaction controls

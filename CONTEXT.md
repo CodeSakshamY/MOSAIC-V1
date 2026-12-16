@@ -5,7 +5,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 ## Git
 
 - Feature branch: `cursor/auth-onboarding-public-browse`. It stays ahead of its own remote. Do not push that branch unless asked.
-- `origin/main` includes rule-based matches and phrase search, an hourly reminder job, and a staff operations view. There is still no private one-to-one inbox, no second sign-in factor, no Google sign-in, and no production mail provider. This is merged to `main` with this update.
+- `origin/main` includes an optional authenticator. Sign-in asks for its code, and a backup code turns it off. There is still no private one-to-one inbox, no Google sign-in, and no production mail provider. This is merged to `main` with this update.
 - Do not push unless asked. Do not force-push `main`. Do not change git config.
 - Leave `test-results/` and `.env.local` untracked.
 - Check `git log origin/main -1` before assuming a later local commit is on main.
@@ -27,7 +27,7 @@ This file is the handoff. Read it before editing MOSAIC. The product name is MOS
 - No private inbox between two people. A message belongs to a collaboration request, a project, a community, or a project team. `profile_communities` is still a list of names a person typed, separate from open communities.
 - Do not invent deadlines, trending scores, photos of real people, or recommended groups.
 - RLS stays on. Server auth uses `getClaims()`, not `getSession()`. Call `await connection()` before creating a Supabase client. `getMember` already does that. Do not wrap signed-in data in `"use cache"`. Pages that redirect export `instant = false`.
-- Do not edit an applied migration. The next file is `122_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 120, last file `121_backup_file_grant.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
+- Do not edit an applied migration. The next file is `123_*.sql`. There is no `017_`. `lib/supabase/migrations.test.ts` asserts the file list, currently length 121, last file `122_mfa.sql`. Update that test and `DATABASE_SCHEMA.md` when you add one.
 - Types in `types/database.ts` are hand-patched. An insert the client cannot see because of RLS often still succeeds and then fails on `RETURNING`. Update only the columns you mean to change, or do the write in a security-definer function. That is why `staff_remove_report` exists.
 - `is_trusted_writer` is true for the local postgres role or while `app.system_write` / `app.anonymizing` is set. Do not treat `current_user` alone as staff inside a definer function.
 - Demo rows stay hidden unless `app.allow_demo` is set. The app does not set it. `ALLOW_DEMO_CONTENT` must stay off in any hosted environment.
@@ -83,11 +83,10 @@ There is no private one-to-one inbox. Messages belong to a collaboration request
 These were left unfinished on purpose:
 
 - Basic one-to-one messaging. Do not add a private inbox unless the user asks.
-- Two-factor sign-in. Do not add a half-finished factor that can lock people out.
 - Google sign-in. The button stays off until a real OAuth client exists.
 - Email delivery beyond local mail. Do not tick it until a message is delivered by a configured mail server. Local auth mail still arrives in Mailpit.
 
-The open lines left are basic one-to-one messaging, two-factor sign-in, Google sign-in, and email delivery beyond local mail.
+The open lines left are basic one-to-one messaging, Google sign-in, and email delivery beyond local mail.
 
 ## Useful files
 
