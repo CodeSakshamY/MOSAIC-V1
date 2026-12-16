@@ -795,14 +795,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age_group": Database["public"]['Enums']["age_group"] | null,"avatar_url": string | null,"banner_url": string | null,"bio": string | null,"city": string | null,"collaboration_preference": Database["public"]['Enums']["collaboration_type"] | null,"country": string,"created_at": string,"deleted_at": string | null,"display_name": string,"education": string | null,"github_username": string | null,"id": string,"is_demo": boolean,"looking_for": (string)[],"onboarding_complete": boolean,"notify_follows": boolean,"notify_comments": boolean,"notify_reactions": boolean,"comments_open": boolean,"hidden_project_type": string | null,"state": string | null,"updated_at": string,"username": string | null,"visibility": Database["public"]['Enums']["visibility"],"website_url": string | null
+                    "age_group": Database["public"]['Enums']["age_group"] | null,"avatar_url": string | null,"banner_url": string | null,"bio": string | null,"city": string | null,"collaboration_preference": Database["public"]['Enums']["collaboration_type"] | null,"country": string,"created_at": string,"deleted_at": string | null,"display_name": string,"education": string | null,"github_username": string | null,"id": string,"is_demo": boolean,"mfa_enabled": boolean,"looking_for": (string)[],"onboarding_complete": boolean,"notify_follows": boolean,"notify_comments": boolean,"notify_reactions": boolean,"comments_open": boolean,"hidden_project_type": string | null,"state": string | null,"updated_at": string,"username": string | null,"visibility": Database["public"]['Enums']["visibility"],"website_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_group"?: Database["public"]['Enums']["age_group"] | null,"avatar_url"?: string | null,"banner_url"?: string | null,"bio"?: string | null,"city"?: string | null,"collaboration_preference"?: Database["public"]['Enums']["collaboration_type"] | null,"country"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"education"?: string | null,"github_username"?: string | null,"id": string,"is_demo"?: boolean,"looking_for"?: (string)[],"onboarding_complete"?: boolean,"notify_follows"?: boolean,"notify_comments"?: boolean,"notify_reactions"?: boolean,"comments_open"?: boolean,"hidden_project_type"?: string | null,"state"?: string | null,"updated_at"?: string,"username"?: string | null,"visibility"?: Database["public"]['Enums']["visibility"],"website_url"?: string | null
+                    "age_group"?: Database["public"]['Enums']["age_group"] | null,"avatar_url"?: string | null,"banner_url"?: string | null,"bio"?: string | null,"city"?: string | null,"collaboration_preference"?: Database["public"]['Enums']["collaboration_type"] | null,"country"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name": string,"education"?: string | null,"github_username"?: string | null,"id": string,"is_demo"?: boolean,"mfa_enabled"?: boolean,"looking_for"?: (string)[],"onboarding_complete"?: boolean,"notify_follows"?: boolean,"notify_comments"?: boolean,"notify_reactions"?: boolean,"comments_open"?: boolean,"hidden_project_type"?: string | null,"state"?: string | null,"updated_at"?: string,"username"?: string | null,"visibility"?: Database["public"]['Enums']["visibility"],"website_url"?: string | null
                   }
                   Update: {
-                    "age_group"?: Database["public"]['Enums']["age_group"] | null,"avatar_url"?: string | null,"banner_url"?: string | null,"bio"?: string | null,"city"?: string | null,"collaboration_preference"?: Database["public"]['Enums']["collaboration_type"] | null,"country"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"education"?: string | null,"github_username"?: string | null,"id"?: string,"is_demo"?: boolean,"looking_for"?: (string)[],"onboarding_complete"?: boolean,"notify_follows"?: boolean,"notify_comments"?: boolean,"notify_reactions"?: boolean,"comments_open"?: boolean,"hidden_project_type"?: string | null,"state"?: string | null,"updated_at"?: string,"username"?: string | null,"visibility"?: Database["public"]['Enums']["visibility"],"website_url"?: string | null
+                    "age_group"?: Database["public"]['Enums']["age_group"] | null,"avatar_url"?: string | null,"banner_url"?: string | null,"bio"?: string | null,"city"?: string | null,"collaboration_preference"?: Database["public"]['Enums']["collaboration_type"] | null,"country"?: string,"created_at"?: string,"deleted_at"?: string | null,"display_name"?: string,"education"?: string | null,"github_username"?: string | null,"id"?: string,"is_demo"?: boolean,"mfa_enabled"?: boolean,"looking_for"?: (string)[],"onboarding_complete"?: boolean,"notify_follows"?: boolean,"notify_comments"?: boolean,"notify_reactions"?: boolean,"comments_open"?: boolean,"hidden_project_type"?: string | null,"state"?: string | null,"updated_at"?: string,"username"?: string | null,"visibility"?: Database["public"]['Enums']["visibility"],"website_url"?: string | null
                   }
                   Relationships: [
                     
@@ -1467,6 +1467,18 @@ isOneToOne: false
                            },
 "backup_schedule":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"current_mfa_enabled":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"set_mfa_enabled":
+{ Args: { "enabled": boolean }; Returns: undefined
+                           },
+"store_recovery_codes":
+{ Args: { "hashes": string[] }; Returns: undefined
+                           },
+"consume_recovery_code":
+{ Args: { "code_hash": string }; Returns: boolean
                            },
 "toggle_community_follow":
 { Args: { "community": string }; Returns: undefined

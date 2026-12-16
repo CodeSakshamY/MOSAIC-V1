@@ -9,10 +9,21 @@ import { ThemePicker } from "@/components/settings/ThemePicker";
 import { SectionPage } from "@/components/shell/SectionPage";
 import { getMember } from "@/lib/auth/session";
 import { changePassword, signOutOtherSessions } from "@/lib/auth/actions";
+import { beginAuthenticator, clearRecoveryCodes, confirmAuthenticator, removeAuthenticator, useRecoveryCode } from "@/lib/auth/mfa";
 import { saveCommentsOpen, saveGithubAccount, saveHiddenProjectType, saveLanguage, saveNotifyFollows, saveProfileVisibility } from "@/lib/profile/actions";
 import { createClient } from "@/lib/supabase/server";
 import { projectCategories } from "@/lib/projects/slug";
 import { themeFromId } from "@/lib/theme/themes";
+
+function parseSecret(raw: string | undefined) {
+  if (!raw) return null;
+  try {
+    const pending = JSON.parse(raw) as { secret?: string };
+    return pending.secret ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export const instant = false;
 
@@ -23,9 +34,12 @@ export const metadata: Metadata = {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sessions?: string }>;
+  searchParams: Promise<{ sessions?: string; mfa?: string }>;
 }) {
   const saved = (await cookies()).get("mosaic-theme")?.value;
+  const pendingRaw = (await cookies()).get("mosaic-mfa-pending")?.value;
+  const recoveryCodes = (await cookies()).get("mosaic-mfa-codes")?.value?.split(" ").filter(Boolean) ?? [];
+  const pendingSecret = parseSecret(pendingRaw);
   const locale = (await cookies()).get("mosaic-locale")?.value === "hi" ? "hi" : "en";
   const today = new Date().toLocaleDateString(locale === "hi" ? "hi-IN" : "en-IN", {
     day: "numeric",
@@ -141,6 +155,55 @@ export default async function SettingsPage({
         <p className="settings-block">
           <a href="/account/export">Download account data</a>
         </p>
+      ) : null}
+      {member ? (
+        <section className="settings-block" aria-labelledby="authenticator-heading">
+          <h2 id="authenticator-heading">Authenticator</h2>
+          <p className="form-note">Optional. A backup code turns it off if you lose the phone.</p>
+          {params.mfa === "failed" ? <p className="form-error">The authenticator was not saved.</p> : null}
+          {params.mfa === "removed" ? <p>The authenticator was removed.</p> : null}
+          {params.mfa === "reset" ? <p>The backup code turned the authenticator off. Add one again if you want it.</p> : null}
+          {recoveryCodes.length > 0 ? (
+            <>
+              <p>Save these backup codes. They are shown once.</p>
+              <ul>
+                {recoveryCodes.map((code) => (
+                  <li key={code}><code>{code}</code></li>
+                ))}
+              </ul>
+              <form action={clearRecoveryCodes}>
+                <button className="text-button" type="submit">I saved these codes</button>
+              </form>
+            </>
+          ) : null}
+          {pendingSecret ? (
+            <form className="form-stack" action={confirmAuthenticator}>
+              <p>Secret: <code id="mfa-secret">{pendingSecret}</code></p>
+              <label htmlFor="mfa-code">Code</label>
+              <input id="mfa-code" name="code" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} className="repo-search-input" />
+              <button className="text-button" type="submit">Confirm authenticator</button>
+            </form>
+          ) : null}
+          {member.mfaEnabled ? (
+            <>
+              <form action={removeAuthenticator}>
+                <label htmlFor="mfa-remove-code">Current code</label>
+                <input id="mfa-remove-code" name="code" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} className="repo-search-input" />
+                <button className="text-button" type="submit">Remove authenticator</button>
+              </form>
+              <form action={useRecoveryCode}>
+                <input type="hidden" name="back" value="settings" />
+                <label htmlFor="mfa-settings-recovery">Backup code</label>
+                <input id="mfa-settings-recovery" name="recovery" autoComplete="off" required maxLength={10} className="repo-search-input" />
+                <button className="text-button" type="submit">Turn off with a backup code</button>
+              </form>
+            </>
+          ) : pendingSecret || recoveryCodes.length > 0 ? null : (
+            <form action={beginAuthenticator}>
+              <button className="text-button" type="submit">Set up authenticator</button>
+            </form>
+          )}
+        </section>
       ) : null}
       {member ? (
         <form className="settings-block" action={changePassword}>

@@ -119,6 +119,10 @@ export async function requestEmailChange(_state: ActionState, formData: FormData
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  const jar = await cookies();
+  for (const cookie of jar.getAll()) {
+    if (cookie.name.startsWith("sb-")) jar.delete(cookie.name);
+  }
   redirect("/");
 }
 

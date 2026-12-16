@@ -14,6 +14,8 @@ export type Member = {
   onboardingStep: number;
   deletedAt: string | null;
   suspended: boolean;
+  mfaEnabled: boolean;
+  assurance: "aal1" | "aal2";
 };
 
 type Client = SupabaseClient<Database>;
@@ -35,7 +37,9 @@ export async function getMember(existing?: Client): Promise<Member | null> {
   }
 
   const email = typeof data.claims.email === "string" ? data.claims.email : null;
-  const [profileResult, privateResult, statusResult] = await Promise.all([
+  const claimRecord = data.claims as Record<string, unknown>;
+  const assurance = claimRecord.aal === "aal2" ? "aal2" : "aal1";
+  const [profileResult, privateResult, statusResult, mfaResult] = await Promise.all([
     supabase
       .from("profile_directory")
       .select("username, display_name, onboarding_complete, deleted_at")
@@ -47,6 +51,7 @@ export async function getMember(existing?: Client): Promise<Member | null> {
       .eq("profile_id", id)
       .maybeSingle(),
     supabase.rpc("current_member_status"),
+    supabase.rpc("current_mfa_enabled"),
   ]);
 
   return {
@@ -58,12 +63,15 @@ export async function getMember(existing?: Client): Promise<Member | null> {
     onboardingStep: privateResult.data?.onboarding_step ?? 1,
     deletedAt: profileResult.data?.deleted_at ?? null,
     suspended: statusResult.data === "suspended",
+    mfaEnabled: mfaResult.data === true,
+    assurance,
   };
 }
 
 export function memberGate(member: Member) {
   if (member.deletedAt) return "/account/closed";
   if (member.suspended) return "/account/suspended";
+  if (member.mfaEnabled && member.assurance !== "aal2") return "/login/verify";
   if (!member.onboardingComplete) return "/onboarding";
   return null;
 }
