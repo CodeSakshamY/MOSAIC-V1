@@ -693,6 +693,7 @@ Creating the demo auth user cannot be done with a plain insert in every environm
 | `115_scoped_messages.sql` | A message can sit on a collaboration request, a project, a community, or a project team. |
 | `116_scoped_message_read.sql` | Reading a project message does not require access to collaboration requests. |
 | `117_message_extras.sql` | A message can include an https link and a stored photo. |
+| `118_message_safety.sql` | Mute, block, a report, a message request, a send limit, and who can message a project. |
 
 Later phases append `018_` and upward. They do not edit an applied migration.
 

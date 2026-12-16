@@ -962,9 +962,9 @@ isOneToOne: false
                   Update: { "community_id"?: string,"created_at"?: string,"profile_id"?: string }
                   Relationships: []
                 },"scoped_messages": {
-                  Row: { "attachment_url": string | null,"author_id": string,"body": string,"context": string,"created_at": string,"id": string,"link": string | null,"target_id": string }
+                  Row: { "attachment_url": string | null,"accepted_at": string | null,"attachment_url": string | null,"author_id": string,"body": string,"context": string,"created_at": string,"id": string,"link": string | null,"removed_at": string | null,"target_id": string }
                   ComputedFields: never
-                  Insert: { "attachment_url"?: string | null,"author_id": string,"body": string,"context": string,"created_at"?: string,"id"?: string,"link"?: string | null,"target_id": string }
+                  Insert: { "accepted_at"?: string | null,"attachment_url"?: string | null,"author_id": string,"body": string,"context": string,"created_at"?: string,"id"?: string,"link"?: string | null,"removed_at"?: string | null,"target_id": string }
                   Update: { "attachment_url"?: string | null,"author_id"?: string,"body"?: string,"context"?: string,"created_at"?: string,"id"?: string,"link"?: string | null,"target_id"?: string }
                   Relationships: []
                 },"community_announcements": {
@@ -1167,14 +1167,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "category": string,"collaboration_type": Database["public"]['Enums']["collaboration_type"] | null,"cover_image_url": string | null,"created_at": string,"demo_url": string | null,"description": string,"detailed_description": string | null,"credits": string | null,"documentation_url": string | null,"featured_at": string | null,"profile_featured_at": string | null,"github_url": string | null,"id": string,"is_demo": boolean,"looking_for_contributors": boolean,"teammate_requirement": string | null,"teammate_responsibilities": string | null,"time_commitment": string | null,"name": string,"owner_id": string,"parent_project_id": string | null,"problem": string | null,"removed_at": string | null,"slug": string,"solution": string | null,"starts_on": string | null,"ends_on": string | null,"status": Database["public"]['Enums']["project_status"],"subcategory": string | null,"tagline": string | null,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
+                    "category": string,"collaboration_type": Database["public"]['Enums']["collaboration_type"] | null,"cover_image_url": string | null,"created_at": string,"demo_url": string | null,"description": string,"detailed_description": string | null,"credits": string | null,"documentation_url": string | null,"featured_at": string | null,"profile_featured_at": string | null,"github_url": string | null,"id": string,"is_demo": boolean,"looking_for_contributors": boolean,"message_privacy": string,"teammate_requirement": string | null,"teammate_responsibilities": string | null,"time_commitment": string | null,"name": string,"owner_id": string,"parent_project_id": string | null,"problem": string | null,"removed_at": string | null,"slug": string,"solution": string | null,"starts_on": string | null,"ends_on": string | null,"status": Database["public"]['Enums']["project_status"],"subcategory": string | null,"tagline": string | null,"updated_at": string,"visibility": Database["public"]['Enums']["visibility"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"collaboration_type"?: Database["public"]['Enums']["collaboration_type"] | null,"cover_image_url"?: string | null,"created_at"?: string,"demo_url"?: string | null,"description": string,"detailed_description"?: string | null,"credits"?: string | null,"documentation_url"?: string | null,"featured_at"?: string | null,"profile_featured_at"?: string | null,"github_url"?: string | null,"id"?: string,"is_demo"?: boolean,"looking_for_contributors"?: boolean,"teammate_requirement"?: string | null,"teammate_responsibilities"?: string | null,"time_commitment"?: string | null,"name": string,"owner_id": string,"parent_project_id"?: string | null,"problem"?: string | null,"removed_at"?: string | null,"slug": string,"solution"?: string | null,"starts_on"?: string | null,"ends_on"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"subcategory"?: string | null,"tagline"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "category": string,"collaboration_type"?: Database["public"]['Enums']["collaboration_type"] | null,"cover_image_url"?: string | null,"created_at"?: string,"demo_url"?: string | null,"description": string,"detailed_description"?: string | null,"credits"?: string | null,"documentation_url"?: string | null,"featured_at"?: string | null,"profile_featured_at"?: string | null,"github_url"?: string | null,"id"?: string,"is_demo"?: boolean,"looking_for_contributors"?: boolean,"message_privacy"?: string,"teammate_requirement"?: string | null,"teammate_responsibilities"?: string | null,"time_commitment"?: string | null,"name": string,"owner_id": string,"parent_project_id"?: string | null,"problem"?: string | null,"removed_at"?: string | null,"slug": string,"solution"?: string | null,"starts_on"?: string | null,"ends_on"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"subcategory"?: string | null,"tagline"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Update: {
-                    "category"?: string,"collaboration_type"?: Database["public"]['Enums']["collaboration_type"] | null,"cover_image_url"?: string | null,"created_at"?: string,"demo_url"?: string | null,"description"?: string,"detailed_description"?: string | null,"credits"?: string | null,"documentation_url"?: string | null,"featured_at"?: string | null,"profile_featured_at"?: string | null,"github_url"?: string | null,"id"?: string,"is_demo"?: boolean,"looking_for_contributors"?: boolean,"teammate_requirement"?: string | null,"teammate_responsibilities"?: string | null,"time_commitment"?: string | null,"name"?: string,"owner_id"?: string,"parent_project_id"?: string | null,"problem"?: string | null,"removed_at"?: string | null,"slug"?: string,"solution"?: string | null,"starts_on"?: string | null,"ends_on"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"subcategory"?: string | null,"tagline"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
+                    "category"?: string,"collaboration_type"?: Database["public"]['Enums']["collaboration_type"] | null,"cover_image_url"?: string | null,"created_at"?: string,"demo_url"?: string | null,"description"?: string,"detailed_description"?: string | null,"credits"?: string | null,"documentation_url"?: string | null,"featured_at"?: string | null,"profile_featured_at"?: string | null,"github_url"?: string | null,"id"?: string,"is_demo"?: boolean,"looking_for_contributors"?: boolean,"message_privacy"?: string,"teammate_requirement"?: string | null,"teammate_responsibilities"?: string | null,"time_commitment"?: string | null,"name"?: string,"owner_id"?: string,"parent_project_id"?: string | null,"problem"?: string | null,"removed_at"?: string | null,"slug"?: string,"solution"?: string | null,"starts_on"?: string | null,"ends_on"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"subcategory"?: string | null,"tagline"?: string | null,"updated_at"?: string,"visibility"?: Database["public"]['Enums']["visibility"]
                   }
                   Relationships: [
                     {
@@ -1245,14 +1245,14 @@ isOneToOne: false
                   ]
                 },"reports": {
                   Row: {
-                    "comment_id": string | null,"created_at": string,"description": string | null,"id": string,"opportunity_id": string | null,"post_id": string | null,"profile_id": string | null,"project_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolution_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["report_status"]
+                    "comment_id": string | null,"created_at": string,"description": string | null,"id": string,"message_id": string | null,"opportunity_id": string | null,"post_id": string | null,"profile_id": string | null,"project_id": string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolution_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["report_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "comment_id"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"opportunity_id"?: string | null,"post_id"?: string | null,"profile_id"?: string | null,"project_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolution_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"]
+                    "comment_id"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"message_id"?: string | null,"opportunity_id"?: string | null,"post_id"?: string | null,"profile_id"?: string | null,"project_id"?: string | null,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolution_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"]
                   }
                   Update: {
-                    "comment_id"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"opportunity_id"?: string | null,"post_id"?: string | null,"profile_id"?: string | null,"project_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolution_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"]
+                    "comment_id"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"message_id"?: string | null,"opportunity_id"?: string | null,"post_id"?: string | null,"profile_id"?: string | null,"project_id"?: string | null,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolution_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"]
                   }
                   Relationships: [
                     {
@@ -1449,6 +1449,12 @@ isOneToOne: false
                            },
 "post_scoped_message":
 { Args: { "kind": string; "target": string; "body": string; "link"?: string; "attachment"?: string }; Returns: undefined
+                           },
+"accept_message_request":
+{ Args: { "message": string }; Returns: undefined
+                           },
+"save_message_privacy":
+{ Args: { "project": string; "choice": string }; Returns: undefined
                            },
 "toggle_community_follow":
 { Args: { "community": string }; Returns: undefined

@@ -220,7 +220,7 @@ Later phase. Not started, on purpose. Unrestricted direct messages are out of th
 - [ ] Basic one-to-one messaging
 - [x] Group conversations for project teams
 - [x] Message attachments, link sharing, conversation search
-- [ ] Mute, block, report, message requests, spam protection, privacy settings
+- [x] Mute, block, report, message requests, spam protection, privacy settings
 
 ## 11. Events and calendar
 

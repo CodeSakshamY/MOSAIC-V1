@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMember } from "@/lib/auth/session";
-import { postScopedMessage } from "@/lib/messages/actions";
+import { acceptMessageRequest, postScopedMessage } from "@/lib/messages/actions";
+import { reportMessage } from "@/lib/safety/actions";
 import { createClient } from "@/lib/supabase/server";
 
 const contexts = ["project", "community", "team"] as const;
@@ -11,17 +12,21 @@ export async function ScopedMessages({
   targetId,
   slug,
   canWrite,
+  canModerate = false,
+  limited = false,
 }: {
   context: ShownContext;
   targetId: string;
   slug: string;
   canWrite: boolean;
+  canModerate?: boolean;
+  limited?: boolean;
 }) {
   const supabase = await createClient();
   const member = await getMember();
   const { data } = await supabase
     .from("scoped_messages")
-    .select("id, body, author_id, link, attachment_url")
+    .select("id, body, author_id, link, attachment_url, accepted_at")
     .eq("context", context)
     .eq("target_id", targetId)
     .order("created_at");
@@ -37,14 +42,37 @@ export async function ScopedMessages({
       <h2 id={heading.id}>{heading.title}</h2>
       <p className="form-note">{heading.note}</p>
       <p><Link href="/messages">Search messages</Link></p>
+      {limited ? <p>That message was not sent.</p> : null}
       {(data ?? []).length === 0 ? <p>No messages yet.</p> : null}
       <ul className="repo-list" role="list">
         {(data ?? []).map((note) => (
           <li key={note.id}>
             <p>{note.body}</p>
+            {note.accepted_at ? null : <p>Message request</p>}
             {note.link ? <p><a href={note.link}>{note.link}</a></p> : null}
             {note.attachment_url ? <img src={note.attachment_url} alt="" /> : null}
             <p className="repo-meta">{names.get(note.author_id) ?? "A builder"}</p>
+            {canModerate && !note.accepted_at ? (
+              <form action={acceptMessageRequest}>
+                <input type="hidden" name="slug" value={slug} />
+                <input type="hidden" name="messageId" value={note.id} />
+                <button className="text-button" type="submit">Accept message</button>
+              </form>
+            ) : null}
+            {signedIn && member && member.id !== note.author_id ? (
+              <form action={reportMessage}>
+                <input type="hidden" name="slug" value={slug} />
+                <input type="hidden" name="context" value={context} />
+                <input type="hidden" name="messageId" value={note.id} />
+                <label htmlFor={`report-message-${note.id}`}>Reason</label>
+                <select id={`report-message-${note.id}`} name="reason" className="field-select" defaultValue="spam">
+                  <option value="spam">Spam</option>
+                  <option value="harassment">Harassment</option>
+                  <option value="other">Other</option>
+                </select>
+                <button className="text-button" type="submit">Report message</button>
+              </form>
+            ) : null}
           </li>
         ))}
       </ul>

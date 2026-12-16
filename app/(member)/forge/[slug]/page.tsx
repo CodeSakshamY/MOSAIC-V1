@@ -18,6 +18,7 @@ import { SkillsForm } from "@/components/build/SkillsForm";
 import { InviteForm } from "@/components/build/InviteForm";
 import { ProjectDiscussion } from "@/components/build/ProjectDiscussion";
 import { ScopedMessages } from "@/components/messages/ScopedMessages";
+import { saveMessagePrivacy } from "@/lib/messages/actions";
 import { ProjectCollaborationForm } from "@/components/build/ProjectCollaborationForm";
 import { GithubForm } from "@/components/build/GithubForm";
 import { TimeCommitmentForm } from "@/components/build/TimeCommitmentForm";
@@ -72,7 +73,7 @@ export default function ProjectPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tab?: string; thread?: string; reported?: string }>;
+  searchParams: Promise<{ tab?: string; thread?: string; reported?: string; message?: string }>;
 }) {
   return (
     <Suspense fallback={null}>
@@ -86,7 +87,7 @@ async function ProjectView({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ tab?: string; thread?: string; reported?: string }>;
+  searchParams: Promise<{ tab?: string; thread?: string; reported?: string; message?: string }>;
 }) {
   const { slug } = await params;
   const query = await searchParams;
@@ -95,7 +96,7 @@ async function ProjectView({
   const member = await getMember();
   const { data: project } = await supabase
     .from("projects")
-    .select("id, name, slug, description, detailed_description, credits, tagline, subcategory, cover_image_url, visibility, looking_for_contributors, teammate_requirement, teammate_responsibilities, time_commitment, collaboration_type, github_url, status, starts_on, ends_on, category, updated_at, owner_id, parent_project_id")
+    .select("id, name, slug, description, detailed_description, credits, tagline, subcategory, cover_image_url, visibility, looking_for_contributors, teammate_requirement, teammate_responsibilities, time_commitment, collaboration_type, github_url, status, starts_on, ends_on, category, updated_at, owner_id, parent_project_id, message_privacy")
     .eq("slug", slug)
     .is("removed_at", null)
     .maybeSingle();
@@ -552,7 +553,20 @@ async function ProjectView({
               <ProjectLineage entries={lineage} />
               <ContributionHistory entries={contributions} />
               <ProjectDiscussion projectId={project.id} />
-              <ScopedMessages context="project" targetId={project.id} slug={project.slug} canWrite />
+              {isOwner ? (
+                <form className="form-stack" action={saveMessagePrivacy}>
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <input type="hidden" name="slug" value={project.slug} />
+                  <label htmlFor="message-privacy">Who can message</label>
+                  <select id="message-privacy" name="privacy" className="field-select" defaultValue={project.message_privacy}>
+                    <option value="everyone">Anyone</option>
+                    <option value="members">Members</option>
+                    <option value="owner">Only the owner</option>
+                  </select>
+                  <button className="text-button" type="submit">Save who can message</button>
+                </form>
+              ) : null}
+              <ScopedMessages context="project" targetId={project.id} slug={project.slug} canWrite canModerate={isOwner} limited={query.message === "limited"} />
               {isOwner || onProject ? (
                 <ScopedMessages context="team" targetId={project.id} slug={project.slug} canWrite />
               ) : null}
